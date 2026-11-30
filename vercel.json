@@ -8,6 +8,11 @@
       "source": "/guide/tatoueur-experimente-ou-emergent",
       "destination": "/guide/tatoueur-debutant-ou-experimente",
       "permanent": true
+    },
+    {
+      "source": "/tatoueur/bataycok-tatoueur-fineline-kreol-saint-joseph",
+      "destination": "/tatoueur/bataycok-saint-joseph",
+      "permanent": true
     }
   ],
   "headers": [
