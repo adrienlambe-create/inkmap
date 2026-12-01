@@ -33,12 +33,23 @@ function buildProfilePage({ tatoueur: t, slug, qrSvg, linkToStyleCity }) {
     '. Découvre son portfolio ci-dessous.';
   const bioText = t.bio || autoBio;
 
-  const title = `${displayName} — Tatoueur${styleSuffix} à ${t.ville} | Inkmap`;
-  const rawDesc = `${displayName}, tatoueur${styleSuffix} à ${t.ville}. ` +
-    (t.bio ? t.bio.slice(0, 90) + '…' : 'Portfolio, tarifs et contact. Prise de RDV via Instagram.');
+  const instaHandle = (t.instagram || '').replace(/^@/, '').trim();
+  const hasVisuels = (t.photos && t.photos.length > 0) || (t.instagramPosts && t.instagramPosts.length > 0);
+
+  // Titre pensé pour les recherches sur le nom du tatoueur : on dit ce que la
+  // page apporte vraiment (Instagram, réalisations). « tatouage » plutôt que
+  // « tatoueur » : neutre pour les tatoueuses et les studios.
+  const heading = `${displayName} : tatouage${styleSuffix} à ${t.ville}`;
+  const titleExtra = instaHandle
+    ? (hasVisuels ? ' (Instagram, réalisations)' : ' (Instagram, contact)')
+    : ' | Inkmap';
+  const title = heading + titleExtra;
+  const stylesDesc = topStyles.length ? ` ${topStyles.join(', ')}` : '';
+  const rawDesc = `${displayName}, tatouage${stylesDesc} à ${t.ville}.` +
+    (instaHandle ? ` Instagram : @${instaHandle}.` : '') +
+    (hasVisuels ? ' Ses réalisations et ses infos sur Inkmap.' : ' Styles, infos et lien direct vers son travail sur Inkmap.');
   const description = rawDesc.length > 160 ? rawDesc.slice(0, 157) + '…' : rawDesc;
 
-  const instaHandle = (t.instagram || '').replace(/^@/, '').trim();
   const instaUrl = instaHandle ? `https://instagram.com/${instaHandle}` : '';
   const siteUrl = t.site || '';
 
@@ -125,7 +136,7 @@ function buildProfilePage({ tatoueur: t, slug, qrSvg, linkToStyleCity }) {
   <link rel="canonical" href="${url}" />
   <meta name="robots" content="index, follow" />
 
-  <meta property="og:title" content="${escAttr(displayName + ' — Tatoueur' + styleSuffix + ' à ' + t.ville)}" />
+  <meta property="og:title" content="${escAttr(heading)}" />
   <meta property="og:description" content="${escAttr(description)}" />
   <meta property="og:type" content="profile" />
   <meta property="og:url" content="${url}" />
@@ -133,7 +144,7 @@ function buildProfilePage({ tatoueur: t, slug, qrSvg, linkToStyleCity }) {
   <meta property="og:site_name" content="Inkmap" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="${escAttr(displayName)} — Tatoueur${escAttr(styleSuffix)} à ${escAttr(t.ville)}" />
+  <meta name="twitter:title" content="${escAttr(heading)}" />
   <meta name="twitter:description" content="${escAttr(description)}" />
   ${coverImg ? `<meta name="twitter:image" content="${escAttr(coverImg)}" />` : ''}
 
