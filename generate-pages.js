@@ -216,7 +216,7 @@ const STYLE_CITY_INSIGHT = {
     },
     'lyon': {
       where: `La scène fineline lyonnaise s'est développée plus tardivement qu'à Paris mais avec une exigence technique remarquable. La Croix-Rousse concentre les studios spécialisés, suivie par la Guillotière et le centre presqu'île. Les artistes lyonnais sont souvent issus de l'illustration ou de la peinture, ce qui donne à la scène un caractère graphique très assumé.`,
-      price: `Entre <strong>100 € et 150 € de l'heure</strong> chez nos artistes vérifiés, avec un minimum tarifaire autour de 80 à 100 € pour les très petites pièces. Les tarifs lyonnais restent en moyenne 15 à 20 % inférieurs à Paris pour une qualité technique équivalente.`,
+      price: `Entre <strong>100 € et 150 € de l'heure</strong> chez les tatoueurs de l'annuaire, avec un minimum tarifaire autour de 80 à 100 € pour les très petites pièces. Les tarifs lyonnais restent en moyenne 15 à 20 % inférieurs à Paris pour une qualité technique équivalente.`,
       tip: `Le tissu de studios à Lyon est plus petit qu'à Paris : les bons artistes fineline sont vite saturés. Anticipe ta prise de rendez-vous de 2 à 4 mois minimum. Demande aussi des photos cicatrisées d'au moins 6 mois : le fineline ne révèle sa vraie qualité qu'après cicatrisation complète.`,
     },
   },
@@ -236,35 +236,35 @@ const STYLE_CITY_INSIGHT = {
   'aquarelle': {
     'paris': {
       where: `Paris ne concentre pas l'aquarelle dans un quartier précis : les artistes spécialisés sont disséminés entre Belleville (20e), Oberkampf (11e) et le Marais. C'est un style de niche en France, choisi par des tatoueurs venus de l'illustration ou de la peinture, qui assument une palette colorée à contre-courant du tout-noir parisien.`,
-      price: `Entre <strong>120 € et 180 € de l'heure</strong> chez nos artistes vérifiés, avec un minimum tarifaire autour de 100 € pour une petite pièce. La fourchette haute reflète la difficulté technique : les pigments dilués demandent une maîtrise précise de la profondeur d'aiguille.`,
+      price: `Entre <strong>120 € et 180 € de l'heure</strong> chez les tatoueurs de l'annuaire, avec un minimum tarifaire autour de 100 € pour une petite pièce. La fourchette haute reflète la difficulté technique : les pigments dilués demandent une maîtrise précise de la profondeur d'aiguille.`,
       tip: `L'aquarelle est le style qui vieillit le moins bien si l'artiste n'est pas expérimenté. Demande à voir des photos <strong>cicatrisées 1 an minimum</strong> pour vérifier comment les pigments tiennent dans le temps. Méfie-toi des designs trop "watercolor splash" sans contour de structure : ils s'estompent vite.`,
     },
   },
   'geometrique': {
     'paris': {
       where: `Le géométrique parisien s'est concentré autour du Marais et d'Oberkampf, dans des studios qui assument une approche graphique et architecturale du tatouage. Mandalas, dotwork géométrique, patterns sacrés : Paris a importé tôt cette esthétique venue de Londres et Berlin, et la scène est aujourd'hui mature.`,
-      price: `Entre <strong>100 € et 180 € de l'heure</strong> chez nos artistes vérifiés. Les pièces simples (triangles, cercles, motifs minimalistes) partent de 100 € fixe ; les mandalas ou compositions complexes peuvent demander 8 à 15 heures de travail.`,
+      price: `Entre <strong>100 € et 180 € de l'heure</strong> chez les tatoueurs de l'annuaire. Les pièces simples (triangles, cercles, motifs minimalistes) partent de 100 € fixe ; les mandalas ou compositions complexes peuvent demander 8 à 15 heures de travail.`,
       tip: `Le géométrique ne pardonne aucune approximation. <strong>Zoome sur les photos du portfolio</strong> : les lignes droites doivent être parfaitement parallèles, les symétries impeccables, l'espacement des points régulier. C'est le seul style où la qualité technique se voit immédiatement, même sur Instagram.`,
     },
   },
   'japonais': {
     'paris': {
       where: `Les studios spécialisés en japonais traditionnel à Paris se concentrent autour de Pigalle, Bastille et République, dans des espaces conçus pour les longues séances. C'est un style historiquement implanté dans la capitale, avec une scène qui respecte les codes irezumi : sens des vagues, équilibre des éléments, symbolique des motifs.`,
-      price: `Entre <strong>130 € et 180 € de l'heure</strong> chez nos artistes vérifiés. Mais le bon repère, c'est le <strong>projet total</strong> : un sleeve japonais demande 15 à 25 heures, soit 2 500 à 4 500 € ; un dos complet peut atteindre 50 heures et 8 000 €+.`,
+      price: `Entre <strong>130 € et 180 € de l'heure</strong> chez les tatoueurs de l'annuaire. Mais le bon repère, c'est le <strong>projet total</strong> : un sleeve japonais demande 15 à 25 heures, soit 2 500 à 4 500 € ; un dos complet peut atteindre 50 heures et 8 000 €+.`,
       tip: `Choisis un artiste qui maîtrise la <strong>composition traditionnelle</strong>, pas juste le dessin de carpe ou de dragon isolé. Demande-lui d'expliquer la symbolique de tes motifs et leur disposition : un vrai japonisant te parlera du sens des vagues, de la position des fleurs de cerisier, de la hiérarchie visuelle. Si tu n'entends pas ça, change.`,
     },
   },
   'lettering': {
     'paris': {
       where: `Le lettering parisien est porté par une vague script et calligraphie qui a explosé depuis 2020. Les studios spécialisés se trouvent surtout dans le Marais et autour de Pigalle, où les artistes mêlent influences chicano, gothique allemand et typographie contemporaine. Phrase courte, prénom, citation longue : Paris couvre tous les registres.`,
-      price: `À partir de <strong>80 € pour une phrase courte</strong> (forfait), et entre <strong>120 € et 150 € de l'heure</strong> chez nos artistes vérifiés pour les compositions plus longues (full arm, dos, citations en plusieurs lignes). Le lettering est l'un des styles les plus rapides à exécuter, ce qui le rend accessible.`,
+      price: `À partir de <strong>80 € pour une phrase courte</strong> (forfait), et entre <strong>120 € et 150 € de l'heure</strong> chez les tatoueurs de l'annuaire pour les compositions plus longues (full arm, dos, citations en plusieurs lignes). Le lettering est l'un des styles les plus rapides à exécuter, ce qui le rend accessible.`,
       tip: `Demande toujours une <strong>maquette validée avant la séance</strong>, à l'échelle réelle, sur papier ou en projection sur la peau. Le lettering ne se rattrape pas : une lettre mal espacée ou trop fine restera ainsi à vie. Teste plusieurs polices avec ton artiste avant de fixer le choix.`,
     },
   },
   'realisme': {
     'paris': {
       where: `Le réalisme premium parisien se concentre dans des studios privés du Marais, de Bastille et du 11e, souvent sur rendez-vous uniquement. Portraits, animaux hyper-réalistes, scènes photographiques : Paris attire des artistes formés aux Beaux-Arts ou venus de l'illustration, capables de reproduire des images avec une précision photographique.`,
-      price: `Entre <strong>130 € et 200 € de l'heure</strong> chez nos artistes vérifiés. Un portrait de format A4 demande typiquement 5 à 8 heures, soit 800 à 1 600 €. Les pièces couleur ou les hyper-réalismes complexes peuvent dépasser 200 € de l'heure chez les artistes les plus reconnus.`,
+      price: `Entre <strong>130 € et 200 € de l'heure</strong> chez les tatoueurs de l'annuaire. Un portrait de format A4 demande typiquement 5 à 8 heures, soit 800 à 1 600 €. Les pièces couleur ou les hyper-réalismes complexes peuvent dépasser 200 € de l'heure chez les artistes les plus reconnus.`,
       tip: `Le réalisme se juge <strong>après cicatrisation</strong>, pas frais. Demande à voir des photos prises 6 mois après la séance, voire 1-2 ans : c'est là que tu vois si l'artiste maîtrise les contrastes, les dégradés, et anticipe la fonte légère des pigments dans la peau. Un beau portrait à J+0 ne dit rien.`,
     },
   },
@@ -290,6 +290,7 @@ function buildLocalInsight(style, city) {
   <div style="border-top:1px solid rgba(0,0,0,0.08);padding-top:32px;margin-bottom:32px;">
     <p style="font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--accent);text-transform:uppercase;letter-spacing:2.5px;margin-bottom:12px;">Fourchette de prix observée</p>
     <p style="color:#222;font-size:1rem;line-height:1.85;margin-bottom:0;">${insight.price}</p>
+    <p style="margin:14px 0 0;font-size:0.92rem;"><a href="/outils/calculateur-tarif-tatouage" style="color:var(--accent);text-decoration:none;font-weight:600;">Estime le prix de ton projet avec le calculateur →</a></p>
   </div>
   <div style="border-top:1px solid rgba(0,0,0,0.08);padding-top:32px;">
     <p style="font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--accent);text-transform:uppercase;letter-spacing:2.5px;margin-bottom:12px;">Conseil avant de réserver</p>
@@ -410,10 +411,10 @@ function buildSubstylesHtml(style) {
 
 // Phrases de clôture Inkmap
 const INKMAP_CLOSE = [
-  `Inkmap recense et vérifie les profils des meilleurs tatoueurs spécialisés dans ce style, partout en France.`,
+  `Inkmap recense les tatoueurs spécialisés dans ce style, partout en France, avec un lien direct vers leur travail.`,
   `Chaque profil Inkmap est sélectionné pour la cohérence de son portfolio, la qualité de ses réalisations et son professionnalisme.`,
   `Inkmap vous permet de comparer les artistes, leurs tarifs et leurs univers pour trouver celui qui réalisera exactement le tatouage que vous imaginez.`,
-  `Sur Inkmap, tous les profils sont vérifiés : vous avez la certitude de contacter un vrai artiste, réactif et professionnel.`,
+  `Sur Inkmap, chaque fiche renvoie vers le compte Instagram de l'artiste : vous voyez son travail avant de le contacter.`,
 ];
 
 function getClose(styleSlug, citySlug) {
@@ -430,12 +431,23 @@ function buildIntro(style, city) {
 
 function buildMetaDesc(style, city) {
   const s = STYLE_INTRO[style.slug];
-  const raw = `Trouvez les meilleurs tatoueurs ${style.label.toLowerCase()} à ${city.label}. ${s.metaKw.charAt(0).toUpperCase() + s.metaKw.slice(1)} — profils vérifiés sur Inkmap, l'annuaire tatoueurs de France.`;
-  return raw.length > 160 ? raw.slice(0, 157) + '...' : raw;
+  const raw = `Tatoueurs ${style.label.toLowerCase()} à ${city.label} : ${s.metaKw}. Prix moyen, conseils et Instagram de chaque artiste.`;
+  return raw.length > 160 ? raw.slice(0, 157) + '…' : raw;
 }
 
+// Mots tels que les gens les tapent dans Google (Search Console, déc. 2026) :
+// « fine line » en deux mots, « réaliste », « blackwork tattoo »…
+const TITLE_KW = {
+  'fineline':  ['Tatoueur fine line', 'tatouage fineline'],
+  'realisme':  ['Tatoueur réaliste', 'tatouage réalisme'],
+  'blackwork': ['Tatoueur blackwork', 'blackwork tattoo'],
+  'old-school':['Tatoueur old school', 'tatouage traditionnel'],
+};
+
 function buildTitle(style, city) {
-  return `Tatoueur ${style.label} ${city.label} — Meilleurs artistes | Inkmap`;
+  const lower = style.label.toLowerCase();
+  const [kw1, kw2] = TITLE_KW[style.slug] || [`Tatoueur ${lower}`, `tatouage ${lower}`];
+  return `${kw1} à ${city.label} : ${kw2}, prix et artistes`;
 }
 
 function buildFaqSchema(style) {
@@ -514,7 +526,7 @@ function buildPage(style, city) {
   <title>${title}</title>
   <meta name="description" content="${desc}" />
   <meta property="og:title" content="Tatoueur ${style.label} ${city.label} — Inkmap" />
-  <meta property="og:description" content="Les meilleurs tatoueurs ${style.label.toLowerCase()} à ${city.label}. ${s.metaKw.charAt(0).toUpperCase() + s.metaKw.slice(1)} — profils vérifiés." />
+  <meta property="og:description" content="Tatoueurs ${style.label.toLowerCase()} à ${city.label} : ${s.metaKw}. Prix moyen, conseils et Instagram de chaque artiste." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="${url}" />
   <meta property="og:image" content="https://inkmap.fr/og-image.jpg" />
@@ -532,7 +544,7 @@ function buildPage(style, city) {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "name": "Tatoueurs ${style.label} à ${city.label}",
-    "description": "Les meilleurs tatoueurs ${style.label.toLowerCase()} à ${city.label}. Profils vérifiés sur Inkmap.",
+    "description": "Tatoueurs ${style.label.toLowerCase()} à ${city.label} référencés sur Inkmap.",
     "url": "${url}",
     "image": "https://inkmap.fr/og-image.jpg",
     "isPartOf": { "@type": "WebSite", "name": "Inkmap", "url": "https://inkmap.fr" }
@@ -936,7 +948,7 @@ ${localInsight}
 
 <section class="seo-section">
   <h2 class="seo-section-title">Tatoueurs ${style.label} dans d'autres villes</h2>
-  <p class="seo-section-sub">Retrouvez les meilleurs tatoueurs ${style.label.toLowerCase()} partout en France :</p>
+  <p class="seo-section-sub">Retrouvez les tatoueurs ${style.label.toLowerCase()} partout en France :</p>
   <div class="internal-links">${cityLinks}</div>
 </section>
 
