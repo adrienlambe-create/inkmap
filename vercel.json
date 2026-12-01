@@ -10,6 +10,11 @@
       "permanent": true
     },
     {
+      "source": "/guide/prix-tatouage",
+      "destination": "/outils/calculateur-tarif-tatouage",
+      "permanent": true
+    },
+    {
       "source": "/tatoueur/bataycok-tatoueur-fineline-kreol-saint-joseph",
       "destination": "/tatoueur/bataycok-saint-joseph",
       "permanent": true

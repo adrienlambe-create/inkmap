@@ -91,6 +91,14 @@ function initBudget() {
   input.value = 300;
   display.textContent = '— (touche le curseur pour régler)';
 
+  // Budget pré-rempli depuis le calculateur de prix (?budget=350)
+  const budgetParam = parseInt(new URLSearchParams(location.search).get('budget'), 10);
+  if (budgetParam >= 50) {
+    input.value = Math.min(2000, Math.round(budgetParam / 50) * 50);
+    input.dataset.touched = '1';
+    update();
+  }
+
   input.addEventListener('input', () => {
     input.dataset.touched = '1';
     update();
