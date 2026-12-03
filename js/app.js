@@ -584,14 +584,16 @@ function afficherMessageVilleGrise(ville) {
 }
 
 function initialiserAffichage() {
-  // Tri en 3 niveaux de priorité, puis date d'inscription décroissante :
-  //   0 = vérifié (revendiqué + photos uploadées)
-  //   1 = non-vérifié mais avec une cover (photo Airtable ou thumb Insta scrapée)
-  //   2 = pas de photo du tout (placeholder)
+  // Tri en 4 niveaux de priorité, puis date d'inscription décroissante.
+  // Les fiches avec une image passent avant celles qui affichent « Photo à venir » :
+  //   0 = vérifié avec une cover
+  //   1 = non vérifié avec une cover (photo Airtable ou thumb Insta scrapée)
+  //   2 = vérifié sans photo
+  //   3 = pas de photo du tout (placeholder)
   const prioriteAffichage = t => {
-    if (t.verifie) return 0;
-    if (t.photo || t.instagramThumb) return 1;
-    return 2;
+    const aUneCover = !!(t.photo || t.instagramThumb);
+    if (aUneCover) return t.verifie ? 0 : 1;
+    return t.verifie ? 2 : 3;
   };
   tatoueurs.sort((a, b) => {
     const pa = prioriteAffichage(a), pb = prioriteAffichage(b);

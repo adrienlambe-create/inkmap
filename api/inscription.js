@@ -227,7 +227,7 @@ module.exports = async (req, res) => {
                 </h1>
 
                 <p style="font-size:15px;color:#333;margin:0 0 20px">
-                  Ton profil vient d'être enregistré sur <strong>Inkmap</strong>, le premier annuaire des tatoueurs français. On le vérifie rapidement avant de le mettre en ligne.
+                  Ton profil vient d'être enregistré sur <strong>Inkmap</strong>, l'annuaire des tatoueurs en France. On le vérifie rapidement avant de le mettre en ligne.
                 </p>
 
                 <p style="font-size:15px;color:#333;margin:0 0 24px">
