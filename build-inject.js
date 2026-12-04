@@ -134,7 +134,8 @@ function buildStaticCard(t) {
     ? `Tarif non communiqué`
     : (t.tarif > 0 ? `${t.tarif}€ <small>/ heure</small>` : `Sur devis`);
   const profileHref = t.slug ? `/tatoueur/${t.slug}` : '#';
-  return `<a class="card card-link" href="${profileHref}" data-id="${t.id}" style="text-decoration:none;color:inherit;display:block">
+  // Toujours sans photo au build (voir plus haut) : carte compacte, le JS remet les images.
+  return `<a class="card card-link card--compact" href="${profileHref}" data-id="${t.id}" style="text-decoration:none;color:inherit;display:block">
       <div class="card-img">${photoHtml}</div>
       <div class="card-body">
         <div class="card-top">

@@ -34,13 +34,35 @@ function mettreAJourTags() {
   bar.classList.toggle('visible', tags.length > 0);
 }
 
+// Un seul filtre de style (styleActif) : la liste de la recherche et les
+// boutons au-dessus de la grille affichent toujours la même valeur.
+function syncStyleUI() {
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    const s = b.dataset.style !== undefined ? b.dataset.style : b.textContent.trim();
+    b.classList.toggle('active', s === styleActif || (styleActif === '' && s === 'Tous'));
+  });
+  const select = document.getElementById('filterStyle');
+  if (select) select.value = styleActif;
+}
+
 function supprimerFiltreStyle() {
   styleActif = "";
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-  const btnTous = document.querySelector('.filter-btn');
-  if (btnTous) btnTous.classList.add('active');
+  syncStyleUI();
   mettreAJourTags();
   filtrer();
+}
+
+// Liste « style » de la recherche : on filtre sans faire défiler la page.
+function choisirStyle(style) {
+  styleActif = style;
+  syncStyleUI();
+  mettreAJourTags();
+  filtrer(false);
+}
+
+// Bouton « Rechercher » : on descend sur les résultats.
+function lancerRecherche() {
+  filtrer(true);
 }
 
 function supprimerFiltreVille() {
@@ -51,7 +73,7 @@ function supprimerFiltreVille() {
 
 function appliquerFiltreStyle(style) {
   styleActif = style;
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.textContent.trim() === style));
+  syncStyleUI();
   mettreAJourTags();
   filtrer();
 }
@@ -71,7 +93,7 @@ function resetVille() {
 function renderCard(t) {
   const profileHref = t.slug ? `/tatoueur/${t.slug}` : '#';
   return `
-    <a class="card card-link" href="${profileHref}" style="text-decoration:none;color:inherit;display:block">
+    <a class="card card-link${t.photo || t.instagramThumb ? '' : ' card--compact'}" href="${profileHref}" style="text-decoration:none;color:inherit;display:block">
       <div class="card-img">${cardMedia(t)}</div>
       <div class="card-body">
         <div class="card-top">
@@ -155,7 +177,8 @@ function scrollVersResultats(avecResultats) {
   });
 }
 
-const PAR_PAGE = 32;
+// 12 fiches par page sur mobile (une carte = un écran), 24 sur ordinateur.
+const PAR_PAGE = window.innerWidth <= 768 ? 12 : 24;
 let pageCourante = 1;
 let listeFiltree = [];
 
@@ -200,23 +223,18 @@ function afficher(liste, doScroll) {
 function filtrer(doScroll) {
   if (doScroll === undefined) doScroll = true;
   const nom = document.getElementById('searchNom').value.toLowerCase();
-  const style = document.getElementById('filterStyle').value;
-  const budget = document.getElementById('filterBudget').value;
+  const budgetEl = document.getElementById('filterBudget');
+  const budget = budgetEl ? budgetEl.value : '';
   afficher(tatoueurs.filter(t =>
     (t.nom.toLowerCase().includes(nom) || (t.nomComplet || '').toLowerCase().includes(nom) || t.ville.toLowerCase().includes(nom)) &&
-    (style === '' || t.styles.includes(style)) &&
     (budget === '' || getBudgetLabel(t.tarif) === budget) &&
     (styleActif === '' || t.styles.includes(styleActif)) &&
     (villeActive === '' || villeBase(t.ville).toLowerCase() === villeActive.toLowerCase())
   ), doScroll);
 }
 
-function filtreRapide(style, btn) {
-  styleActif = style;
-  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  mettreAJourTags();
-  filtrer();
+function filtreRapide(style) {
+  appliquerFiltreStyle(style);
 }
 
 // ── PLACEHOLDER BRANDED ───────────────────────────────────────────────────────
@@ -667,6 +685,22 @@ function initialiserAffichage() {
   });
 
   afficher(tatoueurs, false);
+  renderHeroWorks();
+}
+
+// Bande de réalisations du haut de page : jusqu'à 14 fiches qui ont une image
+// (la liste est déjà triée images d'abord), répétée deux fois pour défiler en boucle.
+function renderHeroWorks() {
+  const el = document.getElementById('heroWorks');
+  if (!el) return;
+  const track = el.querySelector('.hero-band-track');
+  const avecImage = tatoueurs.filter(t => (t.photo || t.instagramThumb) && t.slug).slice(0, 14);
+  if (avecImage.length < 4) { el.hidden = true; return; }
+  const vignette = (t, copie) => `
+    <a href="/tatoueur/${esc(t.slug)}"${copie ? ' aria-hidden="true" tabindex="-1"' : ''} title="${esc(t.nom)} · ${esc(villeBase(t.ville))}">
+      <img src="${esc(t.photo || t.instagramThumb)}" alt="${copie ? '' : `Tatouage ${esc(t.styles[0] || '')} par ${esc(t.nom)} à ${esc(villeBase(t.ville))}`}" loading="lazy" onerror="this.parentNode.remove()" />
+    </a>`;
+  track.innerHTML = avecImage.map(t => vignette(t, false)).join('') + avecImage.map(t => vignette(t, true)).join('');
 }
 
 chargerDepuisAirtable().then(initialiserAffichage);
@@ -717,9 +751,7 @@ function navFiltreStyle(style) {
   navStylesDd.classList.remove('open');
   navStylesBtn.setAttribute('aria-expanded', 'false');
   styleActif = style;
-  document.querySelectorAll('.filter-btn').forEach(b => {
-    b.classList.toggle('active', b.textContent.trim() === style);
-  });
+  syncStyleUI();
   mettreAJourTags();
   filtrer();
 }
@@ -735,14 +767,18 @@ document.getElementById('mobile-styles-toggle').addEventListener('click', functi
 
 // ── IA MATCH ──────────────────────────────────────────────────────────────────
 
+// La zone IA n'est plus sur l'accueil (elle vit sur /outils/identifier-style-tatouage) :
+// on n'attache les événements que si elle existe.
 const iaZone = document.getElementById('iaUploadZone');
-iaZone.addEventListener('dragover', e => { e.preventDefault(); iaZone.classList.add('dragover'); });
-iaZone.addEventListener('dragleave', () => iaZone.classList.remove('dragover'));
-iaZone.addEventListener('drop', e => {
-  e.preventDefault(); iaZone.classList.remove('dragover');
-  const f = e.dataTransfer.files[0];
-  if (f && f.type.startsWith('image/')) processIaImage(f);
-});
+if (iaZone) {
+  iaZone.addEventListener('dragover', e => { e.preventDefault(); iaZone.classList.add('dragover'); });
+  iaZone.addEventListener('dragleave', () => iaZone.classList.remove('dragover'));
+  iaZone.addEventListener('drop', e => {
+    e.preventDefault(); iaZone.classList.remove('dragover');
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('image/')) processIaImage(f);
+  });
+}
 
 function handleIaUpload(e) {
   const f = e.target.files[0];
