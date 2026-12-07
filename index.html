@@ -2298,6 +2298,11 @@
     .hero--affiche .hero-search { max-width: 720px; margin: 0 auto 18px; border-color: rgba(255,255,255,0.2); text-align: left; }
     .hero--affiche .hero-search button { background: var(--accent); color: #fff; }
     .hero--affiche .hero-search button:hover { background: #e74c3c; }
+    /* Le fond de focus par défaut est presque transparent : sur le hero noir, le texte tapé devenait invisible. */
+    .hero--affiche .hero-search input,
+    .hero--affiche .hero-search input:focus,
+    .hero--affiche .hero-search select { background: #fff; color: #111; }
+    .hero--affiche .hero-search input::placeholder { color: #8a8a8a; }
     .hero--affiche .hero-cta-secondary { color: rgba(255,255,255,0.65); font-size: 0.85rem; }
     .hero--affiche .hero-cta-secondary:hover { color: #fff; }
 
