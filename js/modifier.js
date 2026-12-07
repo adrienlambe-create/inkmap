@@ -106,7 +106,8 @@ function renderPhotos() {
   if (add) add.addEventListener('click', () => $('#photoInput').click());
 }
 
-async function uploadPhoto(file) {
+async function uploadPhoto(original) {
+  const file = window.compresserImage ? await window.compresserImage(original) : original;
   const r = await fetch('/api/upload', {
     method: 'POST',
     headers: {
@@ -163,7 +164,7 @@ function initEditState(fields) {
         const url = await uploadPhoto(f);
         state.photos.push(url);
       } catch (err) {
-        flash($('#editMsg'), 'err', `Erreur upload : ${f.name}`);
+        flash($('#editMsg'), 'err', `La photo « ${f.name} » n'a pas pu être envoyée. Essaie avec une autre photo ou une capture d'écran.`);
       }
     }
     grid.classList.remove('upload-loading');

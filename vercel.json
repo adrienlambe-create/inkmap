@@ -3,6 +3,9 @@
   "outputDirectory": ".",
   "cleanUrls": true,
   "trailingSlash": false,
+  "crons": [
+    { "path": "/api/rappel-moderation", "schedule": "0 8 * * *" }
+  ],
   "redirects": [
     {
       "source": "/guide/tatoueur-experimente-ou-emergent",

@@ -680,16 +680,17 @@ function buildRecap() {
 // ── SUBMIT ────────────────────────────────────────────────────────────────────
 async function uploadPhotos() {
   const urls = [];
-  for (const file of uploadedFiles) {
+  for (const original of uploadedFiles) {
+    const file = window.compresserImage ? await window.compresserImage(original) : original;
     const res = await fetch('/api/upload', {
       method: 'POST',
       headers: {
         'Content-Type': file.type,
-        'X-Filename': file.name,
+        'X-Filename': encodeURIComponent(file.name),
       },
       body: file,
     });
-    if (!res.ok) throw new Error('Erreur upload photo : ' + file.name);
+    if (!res.ok) throw new Error(`La photo « ${original.name} » n'a pas pu être envoyée. Retire-la ou remplace-la par une capture d'écran, puis réessaie : tes réponses sont gardées.`);
     const data = await res.json();
     urls.push(data.url);
   }
@@ -698,16 +699,17 @@ async function uploadPhotos() {
 
 async function uploadArtistPhotos(files) {
   const urls = [];
-  for (const file of files) {
+  for (const original of files) {
+    const file = window.compresserImage ? await window.compresserImage(original) : original;
     const res = await fetch('/api/upload', {
       method: 'POST',
       headers: {
         'Content-Type': file.type,
-        'X-Filename': file.name,
+        'X-Filename': encodeURIComponent(file.name),
       },
       body: file,
     });
-    if (!res.ok) throw new Error('Erreur upload photo : ' + file.name);
+    if (!res.ok) throw new Error(`La photo « ${original.name} » n'a pas pu être envoyée. Retire-la ou remplace-la par une capture d'écran, puis réessaie : tes réponses sont gardées.`);
     const data = await res.json();
     urls.push(data.url);
   }
@@ -857,7 +859,10 @@ document.getElementById('inscriptionForm').addEventListener('submit', async func
   } catch(err) {
     btn.disabled = false;
     btn.textContent = '\u2192  Recevoir mes premi\u00E8res demandes';
-    showToast(err.message, 'error');
+    const reseau = err instanceof TypeError || /failed to fetch|load failed|network/i.test(err.message || '');
+    showToast(reseau
+      ? 'La connexion a coupé pendant l’envoi. Tes réponses sont gardées : réessaie dans un instant.'
+      : err.message, 'error', 7000);
   }
 });
 
