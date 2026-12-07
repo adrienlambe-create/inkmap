@@ -1,4 +1,4 @@
-// Rappel quotidien (cron Vercel, voir vercel.json) : liste les inscriptions « En attente »
+// Rappel quotidien (cron Vercel → /api/moderer?action=rappel, voir vercel.json) : liste les inscriptions « En attente »
 // depuis plus de 24 h et les envoie à l'admin avec les boutons Publier / Refuser.
 // N'envoie rien s'il n'y a rien en attente.
 

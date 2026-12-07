@@ -6,6 +6,7 @@
 
 const { airtableConfig, escHtml, STATUT_PUBLIE } = require('./_utils');
 const { verifyGeneric } = require('./_token');
+const rappelModeration = require('./_rappel-moderation');
 
 const STATUT_REFUSE = 'Refusé';
 const ACTIONS = {
@@ -58,6 +59,10 @@ function resume(f) {
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'POST') return res.status(405).end();
+
+  // Rappel quotidien des inscriptions en attente (cron Vercel). Rangé ici car le plan
+  // Vercel gratuit limite le nombre de fonctions à 12.
+  if (req.method === 'GET' && req.query && req.query.action === 'rappel') return rappelModeration(req, res);
 
   const src = req.method === 'POST' ? (req.body || {}) : (req.query || {});
   const token = typeof src.t === 'string' ? src.t : '';
