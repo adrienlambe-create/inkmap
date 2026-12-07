@@ -220,17 +220,91 @@ function afficher(liste, doScroll) {
   if (doScroll) scrollVersResultats(liste.length > 0);
 }
 
+// ── RECHERCHE TOLÉRANTE ──────────────────────────────────────────────────────
+// « Marseille », « marseille  », « Marseile », « st etienne », « tatoueur fineline lyon »
+// doivent tous trouver quelque chose : on ignore casse, accents, espaces et petites fautes.
+const MOTS_IGNORES = new Set(['tatoueur','tatoueurs','tatoueuse','tatoueuses','tatouage','tatouages','tattoo','tattoos','tatto','tatoo',
+  'a','au','aux','de','des','du','d','la','le','les','l','en','sur','pres','vers','et','ou','pour','un','une','style']);
+
+function normaliserTexte(s) {
+  return String(s || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/\bste\b/g, 'sainte').replace(/\bst\b/g, 'saint')
+    .trim();
+}
+
+// Distance d'édition bornée (Damerau-Levenshtein restreinte : une inversion « parsi »/« paris » = 1 faute).
+// Renvoie max+1 dès qu'on dépasse.
+function distanceEdition(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let avant = null;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let minLigne = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (avant && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        cur[j] = Math.min(cur[j], avant[j - 2] + 1);
+      }
+      if (cur[j] < minLigne) minLigne = cur[j];
+    }
+    if (minLigne > max) return max + 1;
+    avant = prev;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+function fautesTolerees(mot) {
+  return mot.length >= 8 ? 2 : mot.length >= 4 ? 1 : 0;
+}
+
+function motCorrespond(motCherche, texte, motsTexte, tolerant) {
+  if (texte.includes(motCherche)) return true;
+  const max = tolerant ? fautesTolerees(motCherche) : 0;
+  if (!max) return false;
+  return motsTexte.some(m =>
+    distanceEdition(motCherche, m, max) <= max ||
+    // mot en cours de frappe : « marsei » ~ début de « marseille »
+    (motCherche.length >= 6 && m.length > motCherche.length && distanceEdition(motCherche, m.slice(0, motCherche.length), max) <= max)
+  );
+}
+
+function rechercheCorrespond(t, motsCherches, tolerant) {
+  if (!motsCherches.length) return true;
+  if (!t._texteRecherche) {
+    t._texteRecherche = normaliserTexte([t.nom, t.nomComplet, t.studio, t.ville, t.region, (t.styles || []).join(' ')].join(' '));
+    t._motsRecherche = t._texteRecherche.split(' ');
+  }
+  const texte = t._texteRecherche;
+  // les mots collés comptent aussi : « micro realisme » ~ « microrealisme »
+  return motsCherches.every(m => motCorrespond(m, texte, t._motsRecherche, tolerant))
+    || texte.replace(/ /g, '').includes(motsCherches.join(''));
+}
+
+function motsDeRecherche(saisie) {
+  const mots = normaliserTexte(saisie).split(' ').filter(Boolean);
+  const utiles = mots.filter(m => !MOTS_IGNORES.has(m));
+  return utiles.length ? utiles : mots.filter(m => m.length > 2);
+}
+
 function filtrer(doScroll) {
   if (doScroll === undefined) doScroll = true;
-  const nom = document.getElementById('searchNom').value.toLowerCase();
+  const motsCherches = motsDeRecherche(document.getElementById('searchNom').value);
   const budgetEl = document.getElementById('filterBudget');
   const budget = budgetEl ? budgetEl.value : '';
-  afficher(tatoueurs.filter(t =>
-    (t.nom.toLowerCase().includes(nom) || (t.nomComplet || '').toLowerCase().includes(nom) || t.ville.toLowerCase().includes(nom)) &&
+  const autresFiltres = t =>
     (budget === '' || getBudgetLabel(t.tarif) === budget) &&
     (styleActif === '' || t.styles.includes(styleActif)) &&
-    (villeActive === '' || villeBase(t.ville).toLowerCase() === villeActive.toLowerCase())
-  ), doScroll);
+    (villeActive === '' || villeBase(t.ville).toLowerCase() === villeActive.toLowerCase());
+  // D'abord la recherche exacte (sans fautes) ; si elle ne trouve rien, on tolère les petites fautes.
+  let resultats = tatoueurs.filter(t => autresFiltres(t) && rechercheCorrespond(t, motsCherches, false));
+  if (!resultats.length && motsCherches.length) {
+    resultats = tatoueurs.filter(t => autresFiltres(t) && rechercheCorrespond(t, motsCherches, true));
+  }
+  afficher(resultats, doScroll);
 }
 
 function filtreRapide(style) {
@@ -314,6 +388,7 @@ async function chargerDepuisAirtable() {
       const profile = {
         nom: f.Pseudo || f.Nom,
         nomComplet: f.Nom,
+        studio: f.Studio || '',
         ville: f.Ville || f.ville || '',
         region: f.Region || f.region || '',
         styles,
