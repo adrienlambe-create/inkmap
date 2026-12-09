@@ -1,0 +1,102 @@
+// Pages style × ville : lesquelles ont au moins un tatoueur publié ?
+//
+// Les 120 fichiers tatoueur-{style}-{ville}.html existent tous, mais ceux sans
+// tatoueur sont vides et en noindex. On ne veut jamais y envoyer un visiteur.
+// Ce module est partagé par generate-profiles.js et build-inject.js pour que
+// les deux appliquent exactement la même règle que l'injection des cartes.
+
+const fs = require('fs');
+const path = require('path');
+
+// « Paris 11e » → « Paris » (même règle que build-inject.js et l'API)
+function villeBase(ville) {
+  if (!ville) return '';
+  return String(ville).trim().replace(/\s+\d+(e|er|ème|eme|ième|ieme)?\s*$/i, '').trim() || String(ville).trim();
+}
+
+// Clé de comparaison d'une ville : première ville si plusieurs (« Paris, Marseille »),
+// sans arrondissement, sans accents, en minuscules.
+function villeCle(ville) {
+  const premiere = String(ville || '').split(/[,/]/)[0];
+  return villeBase(premiere).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+// « Old School » / « old-school » / « Géométrique » → « oldschool » / « geometrique »
+function styleCle(style) {
+  return String(style || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+}
+
+// Liste des pages style × ville présentes à la racine : [{ page, style, ville }]
+function listerPages(rootDir) {
+  return fs.readdirSync(rootDir)
+    .map(f => f.match(/^tatoueur-(.+)-([a-z0-9]+)\.html$/))
+    .filter(Boolean)
+    .map(([, style, ville]) => ({ page: `tatoueur-${style}-${ville}`, style, ville }));
+}
+
+// Correspondance identique à build-inject.js (injection des cartes + noindex)
+function tatoueurDansPage(t, styleSlug, citySlug) {
+  const matchStyle = (t.styles || []).some(s => styleCle(s) === styleCle(styleSlug));
+  const matchVille = villeBase(t.ville).toLowerCase() === citySlug.toLowerCase();
+  return matchStyle && matchVille;
+}
+
+// Set des pages (« tatoueur-fineline-paris ») qui ont au moins un tatoueur
+function pagesAvecTatoueurs(tatoueurs, rootDir) {
+  const set = new Set();
+  for (const { page, style, ville } of listerPages(rootDir)) {
+    if (tatoueurs.some(t => tatoueurDansPage(t, style, ville))) set.add(page);
+  }
+  return set;
+}
+
+// Liens marqués data-sv="tatoueur-x-y" dans les pages éditées à la main (outils, guides) :
+// href = la page si elle a des tatoueurs, sinon data-repli (ou l'accueil).
+// data-repli="masquer" : le lien garde son href mais reçoit l'attribut hidden.
+// Idempotent : on peut relancer le build sur un fichier déjà traité.
+function appliquerLiensMarques(html, pages) {
+  return html.replace(/<a\b[^>]*\bdata-sv="([^"]+)"[^>]*>/g, (tag, page) => {
+    const repli = (tag.match(/\bdata-repli="([^"]*)"/) || [])[1] || '/';
+    const pleine = pages.has(page);
+    let out = tag.replace(/\s+hidden(?=[\s>])/g, '');
+    const href = pleine || repli === 'masquer' ? `/${page}` : repli;
+    out = /\bhref="[^"]*"/.test(out)
+      ? out.replace(/\bhref="[^"]*"/, `href="${href}"`)
+      : out.replace(/^<a\b/, `<a href="${href}"`);
+    if (!pleine && repli === 'masquer') out = out.replace(/>$/, ' hidden>');
+    return out;
+  });
+}
+
+// Remplace (ou remplit) <script id="inkmap-pages"> par la liste des pages non vides.
+function injecterListePages(html, pages) {
+  const json = JSON.stringify([...pages].sort());
+  return html.replace(
+    /<script id="inkmap-pages">[\s\S]*?<\/script>/,
+    () => `<script id="inkmap-pages">window.INKMAP_PAGES = ${json};</script>`
+  );
+}
+
+// Pages générées (style × ville) : retire les liens « autres styles / autres villes »
+// vers des pages vides, puis la section entière si elle n'a plus aucun lien.
+// Les autres liens vers une page vide deviennent du texte simple.
+function retirerLiensVides(html, pages) {
+  let out = html.replace(
+    /<a\b([^>]*?)href="\/(tatoueur-[a-z0-9-]+)"([^>]*)>([\s\S]*?)<\/a>/g,
+    (tag, avant, page, apres, texte) => {
+      if (pages.has(page)) return tag;
+      if (/class="internal-link"/.test(avant + apres)) return '';
+      return `<span>${texte}</span>`;
+    }
+  );
+  out = out.replace(
+    /<section class="seo-section[^"]*">\s*<h2 class="seo-section-title">[^<]*<\/h2>\s*<p class="seo-section-sub">[^<]*<\/p>\s*<div class="internal-links">\s*<\/div>\s*<\/section>/g,
+    ''
+  );
+  return out;
+}
+
+module.exports = {
+  villeBase, villeCle, styleCle, listerPages, tatoueurDansPage,
+  pagesAvecTatoueurs, appliquerLiensMarques, injecterListePages, retirerLiensVides,
+};

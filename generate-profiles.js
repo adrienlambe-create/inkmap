@@ -10,6 +10,7 @@ const { put, head } = require('@vercel/blob');
 const { buildProfilePage } = require('./partials/profile-template');
 const { isPublie } = require('./api/_utils');
 const { scrapeInstagramThumb, isValidInstagramPostUrl } = require('./scripts/instagram-thumb');
+const { pagesAvecTatoueurs, villeCle, styleCle } = require('./partials/pages-style-ville');
 
 const AIRTABLE_TOKEN = process.env.AIRTABLE_TOKEN;
 const BASE_ID = process.env.AIRTABLE_BASE_ID || 'appD1ZqrwZXTza0KR';
@@ -44,20 +45,36 @@ function makeUniqueSlug(t, used) {
   return `${base}-${i}`;
 }
 
-// Liste des fichiers tatoueur-{style}-{ville}.html existants à la racine
-const GENERATED_STYLE_CITY_FILES = new Set(
-  fs.readdirSync(ROOT_DIR)
-    .filter(f => /^tatoueur-[a-z0-9-]+\.html$/.test(f))
-);
+// Pages style × ville qui ont au moins un tatoueur publié (calculé dans main()).
+// Les autres existent mais sont vides et en noindex : on n'y envoie personne.
+let PAGES_NON_VIDES = new Set();
 
 function linkToStyleCity(styleLabel, ville) {
-  const styleSlug = slugify(styleLabel);
-  const citySlug = slugify(ville);
-  const filename = `tatoueur-${styleSlug}-${citySlug}.html`;
-  if (GENERATED_STYLE_CITY_FILES.has(filename)) {
-    return `/tatoueur-${styleSlug}-${citySlug}`;
-  }
-  return null;
+  const page = `tatoueur-${slugify(styleLabel)}-${slugify(ville)}`;
+  return PAGES_NON_VIDES.has(page) ? `/${page}` : null;
+}
+
+// Jusqu'à 3 autres fiches à proposer en bas de page : même ville d'abord
+// (avec un style en commun en tête), puis même style ailleurs. Celles avec
+// une image passent devant. Ordre stable d'un build à l'autre.
+function choisirSimilaires(t, slug, tous, max = 3) {
+  const ville = villeCle(t.ville);
+  const styles = new Set((t.styles || []).map(styleCle));
+  const scorer = o => {
+    const memeVille = !!ville && villeCle(o.ville) === ville;
+    const styleCommun = (o.styles || []).some(s => styles.has(styleCle(s)));
+    if (memeVille && styleCommun) return 3;
+    if (memeVille) return 2;
+    if (styleCommun) return 1;
+    return 0;
+  };
+  return tous
+    .filter(o => o.slug !== slug)
+    .map(o => ({ ...o, score: scorer(o) }))
+    .filter(o => o.score > 0)
+    .sort((a, b) => (b.score - a.score) || ((b.image ? 1 : 0) - (a.image ? 1 : 0)) || a.slug.localeCompare(b.slug))
+    .slice(0, max)
+    .map(o => ({ ...o, memeVille: o.score >= 2 }));
 }
 
 // ── Fetch Airtable (tous les records, paginé) ────────────────────────────
@@ -288,6 +305,8 @@ async function main() {
   let regeneratedCount = 0;
   const instaStats = { ok: 0, skipped: 0, failed: 0 };
   const thumbCache = {}; // { airtableId: { thumbUrl, posts, disabled } }
+  const tousLesProfils = []; // toutes les fiches publiées (même hors filtre --only)
+  const aConstruire = [];    // fiches dont on régénère la page
 
   for (const rec of records) {
     // Pas encore validé dans Airtable (Statut ≠ "Publié") → pas de page profil
@@ -313,6 +332,7 @@ async function main() {
 
     const nameSlug = slugify(t.pseudo || t.nom);
     const inFilter = !onlyFilter || onlyFilter.some(f => nameSlug.includes(f));
+    tousLesProfils.push({ slug, nom: t.pseudo || t.nom, ville: t.ville, styles: t.styles });
 
     if (!inFilter) {
       // Hors filtre : on garde la page, le cache et l'entrée d'index existants tels quels.
@@ -340,19 +360,32 @@ async function main() {
       disabled: !!t.instagramEmbedDisabled,
     };
 
-    // Génère le QR SVG pour l'URL de la page
+    aConstruire.push({ t, slug });
+    generated.push({ slug, nom: t.pseudo || t.nom, ville: t.ville, photos: t.photos, instagramThumb: t.instagramThumb || '' });
+  }
+
+  // 2e passe : on connaît maintenant toutes les fiches publiées, donc les pages
+  // style × ville non vides et les « autres tatoueurs » à proposer sur chaque fiche.
+  PAGES_NON_VIDES = pagesAvecTatoueurs(tousLesProfils, ROOT_DIR);
+  const parSlug = new Map(generated.map(g => [g.slug, g]));
+  const tousPourCartes = tousLesProfils.map(p => {
+    const g = parSlug.get(p.slug) || {};
+    const image = (Array.isArray(g.photos) && g.photos[0]) || g.instagramThumb || '';
+    return { slug: p.slug, nom: p.nom, ville: p.ville, styles: p.styles, image };
+  });
+
+  for (const { t, slug } of aConstruire) {
+    // QR code : utile au tatoueur pour sa carte de visite, seulement si sa fiche a des photos
     const url = `https://inkmap.fr/tatoueur/${slug}`;
     const qrSvg = await QRCode.toString(url, {
       type: 'svg',
       margin: 0,
       color: { dark: '#0d0d0d', light: '#ffffff' },
     });
+    const similaires = choisirSimilaires(t, slug, tousPourCartes);
 
-    const html = buildProfilePage({ tatoueur: t, slug, qrSvg, linkToStyleCity });
-    const outPath = path.join(OUT_DIR, `${slug}.html`);
-    fs.writeFileSync(outPath, html, 'utf8');
-
-    generated.push({ slug, nom: t.pseudo || t.nom, ville: t.ville, photos: t.photos, instagramThumb: t.instagramThumb || '' });
+    const html = buildProfilePage({ tatoueur: t, slug, qrSvg, linkToStyleCity, similaires });
+    fs.writeFileSync(path.join(OUT_DIR, `${slug}.html`), html, 'utf8');
     regeneratedCount++;
     console.log(`  ✓ /tatoueur/${slug}`);
   }

@@ -6,10 +6,10 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/apple-touch-icon.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tatoueur Blackwork Strasbourg — Meilleurs artistes | Inkmap</title>
-  <meta name="description" content="Trouvez les meilleurs tatoueurs blackwork à Strasbourg. Aplats noirs, dotwork, ornemental, blackout — profils vérifiés sur Inkmap, l'annuaire tatoueurs de Fr..." />
+  <title>Tatoueur blackwork à Strasbourg : blackwork tattoo, prix et artistes</title>
+  <meta name="description" content="Tatoueurs blackwork à Strasbourg : aplats noirs, dotwork, ornemental, blackout. Prix moyen, conseils et Instagram de chaque artiste." />
   <meta property="og:title" content="Tatoueur Blackwork Strasbourg — Inkmap" />
-  <meta property="og:description" content="Les meilleurs tatoueurs blackwork à Strasbourg. Aplats noirs, dotwork, ornemental, blackout — profils vérifiés." />
+  <meta property="og:description" content="Tatoueurs blackwork à Strasbourg : aplats noirs, dotwork, ornemental, blackout. Prix moyen, conseils et Instagram de chaque artiste." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://inkmap.fr/tatoueur-blackwork-strasbourg" />
   <meta property="og:image" content="https://inkmap.fr/og-image.jpg" />
@@ -18,7 +18,7 @@
   <link rel="canonical" href="https://inkmap.fr/tatoueur-blackwork-strasbourg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Tatoueur Blackwork Strasbourg — Inkmap" />
-  <meta name="twitter:description" content="Trouvez les meilleurs tatoueurs blackwork à Strasbourg. Aplats noirs, dotwork, ornemental, blackout — profils vérifiés sur Inkmap, l'annuaire tatoueurs de Fr..." />
+  <meta name="twitter:description" content="Tatoueurs blackwork à Strasbourg : aplats noirs, dotwork, ornemental, blackout. Prix moyen, conseils et Instagram de chaque artiste." />
   <meta name="twitter:image" content="https://inkmap.fr/og-image.jpg" />
   <meta name="theme-color" content="#c0392b" />
 
@@ -27,7 +27,7 @@
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "name": "Tatoueurs Blackwork à Strasbourg",
-    "description": "Les meilleurs tatoueurs blackwork à Strasbourg. Profils vérifiés sur Inkmap.",
+    "description": "Tatoueurs blackwork à Strasbourg référencés sur Inkmap.",
     "url": "https://inkmap.fr/tatoueur-blackwork-strasbourg",
     "image": "https://inkmap.fr/og-image.jpg",
     "isPartOf": { "@type": "WebSite", "name": "Inkmap", "url": "https://inkmap.fr" }
@@ -421,10 +421,19 @@
     .breadcrumb span { color: var(--muted); margin: 0 4px; }
     .breadcrumb strong { color: var(--muted2); font-weight: 500; }
 
+    .seo-intro-suite { display: inline-block; margin: -8px 0 24px; color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.85rem; }
+    .cta-band-tatoueur { flex-basis: 100%; font-size: 0.8rem; color: inherit; opacity: 0.6; text-decoration: underline; }
+    .card-link { text-decoration: none; color: inherit; display: block; }
+
     @media (max-width: 768px) {
       .seo-section { padding: 40px 20px; }
       .seo-section-alt { padding-left: 20px; padding-right: 20px; }
-      .seo-hero { padding: 80px 20px 48px; }
+      .seo-hero { padding: 80px 20px 20px; }
+      /* Le premier tatoueur doit apparaître sans scroller : intro sur 3 lignes, stats masquées
+         (le nombre de résultats est déjà affiché juste au-dessus de la grille) */
+      .seo-intro { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 0; }
+      .seo-stats { display: none; }
+      .seo-intro-suite { margin: 6px 0 0; }
       .seo-hero h1 { font-size: clamp(2.4rem, 10vw, 4rem); letter-spacing: -1px; }
     }
 
@@ -452,7 +461,8 @@
   <nav>
     <a href="/">Annuaire</a>
     <a href="/#recherche">Styles</a>
-    <a href="/inscription" class="btn-nav">Inscrire mon studio →</a>
+    <a href="/inscription">Espace tatoueur</a>
+    <a href="/demande?style=Blackwork&amp;ville=Strasbourg" class="btn-nav">Décrire mon projet →</a>
   </nav>
   <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false">
     <span></span>
@@ -465,16 +475,18 @@
 <div class="mobile-nav" id="mobile-nav" role="dialog" aria-label="Navigation">
   <a href="/" onclick="fermerMenu()">Annuaire</a>
   <a href="/#recherche" onclick="fermerMenu()">Styles</a>
-  <a href="/inscription" class="btn-nav-mobile" onclick="fermerMenu()">Inscrire mon studio →</a>
+  <a href="/inscription" onclick="fermerMenu()">Espace tatoueur</a>
+  <a href="/demande?style=Blackwork&amp;ville=Strasbourg" class="btn-nav-mobile" onclick="fermerMenu()">Décrire mon projet →</a>
 </div>
 
 
 <!-- SEO HERO -->
 <section class="seo-hero">
   <div class="seo-hero-inner">
-    <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> <span>›</span> <a href="tatoueur-blackwork-paris.html">Blackwork</a> <span>›</span> <strong>Strasbourg</strong></nav>
+    <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> <span>›</span> <a href="/tatoueur-blackwork-paris">Blackwork</a> <span>›</span> <strong>Strasbourg</strong></nav>
     <h1>Tatoueurs <em>Blackwork</em><br>à Strasbourg</h1>
-    <p class="seo-intro">Le blackwork repose entièrement sur l'encre noire : aplats massifs, contrastes francs, contours assumés. C'est un style à fort impact visuel qui couvre aussi bien les pièces graphiques contemporaines que les motifs inspirés des traditions tribales et ornementales. Le blackwork rassemble plusieurs courants : le dotwork (dégradés en points), l'ornemental (motifs symétriques denses), le blackout (zones entièrement noires) et le blackwork illustratif (gravures, animaux, scènes narratives). C'est l'un des styles qui vieillit le mieux grâce à la densité de l'encre. Strasbourg, ville frontalière entre France et Allemagne, développe une scène tattoo originale aux influences croisées. Les artistes strasbourgeois mêlent rigueur germanique et sensibilité française dans des univers souvent très travaillés. La Petite France, la Krutenau et Neudorf accueillent des studios qui font rayonner la scène alsacienne bien au-delà des frontières régionales. Chaque profil Inkmap est sélectionné pour la cohérence de son portfolio, la qualité de ses réalisations et son professionnalisme.</p>
+    <p class="seo-intro">Le blackwork repose entièrement sur l'encre noire : aplats massifs, contrastes francs, contours assumés. C'est un style à fort impact visuel qui couvre aussi bien les pièces graphiques contemporaines que les motifs inspirés des traditions tribales et ornementales.</p>
+    <a href="#guide-style" class="seo-intro-suite">Lire la suite ↓</a>
     <div class="seo-stats">
       <div class="seo-stat">
         <div class="seo-stat-num" id="nb-resultats">—</div>
@@ -504,9 +516,9 @@
   <div class="lead-cta-inner">
     <div class="lead-cta-text">
       <p class="lead-cta-title">Décris ton projet blackwork à Strasbourg, reçois 2-3 propositions d'artistes.</p>
-      <p class="lead-cta-sub">Gratuit · Réponse sous 48h</p>
+      <p class="lead-cta-sub">Gratuit · Sans engagement</p>
     </div>
-    <a href="demande.html?style=Blackwork&ville=Strasbourg" class="lead-cta-btn">Décrire mon projet →</a>
+    <a href="/demande?style=Blackwork&amp;ville=Strasbourg" class="lead-cta-btn">Décrire mon projet →</a>
   </div>
 </section>
 
@@ -538,11 +550,11 @@
 
 
 <!-- GUIDE DU STYLE -->
-<section class="seo-section">
+<section class="seo-section" id="guide-style">
   <h2 class="seo-section-title">Guide : le tatouage blackwork</h2>
   <div class="seo-section-content">
-    <p>Le blackwork repose entièrement sur l'encre noire : aplats massifs, contrastes francs, contours assumés. C'est un style à fort impact visuel qui couvre aussi bien les pièces graphiques contemporaines que les motifs inspirés des traditions tribales et ornementales.</p>
     <p>Le blackwork rassemble plusieurs courants : le dotwork (dégradés en points), l'ornemental (motifs symétriques denses), le blackout (zones entièrement noires) et le blackwork illustratif (gravures, animaux, scènes narratives). C'est l'un des styles qui vieillit le mieux grâce à la densité de l'encre.</p>
+    <p>Strasbourg, ville frontalière entre France et Allemagne, développe une scène tattoo originale aux influences croisées. Les artistes strasbourgeois mêlent rigueur germanique et sensibilité française dans des univers souvent très travaillés. La Petite France, la Krutenau et Neudorf accueillent des studios qui font rayonner la scène alsacienne bien au-delà des frontières régionales. Chaque profil Inkmap est relu à la main avant sa mise en ligne.</p>
   </div>
 </section>
 
@@ -587,24 +599,21 @@
 </section>
 
 <!-- AUTRES STYLES -->
-<section class="seo-section seo-section-alt">
-  <h2 class="seo-section-title">Autres styles de tatouage à Strasbourg</h2>
-  <p class="seo-section-sub">Découvrez aussi les tatoueurs spécialisés dans d'autres styles à Strasbourg :</p>
-  <div class="internal-links"><a href="tatoueur-fineline-strasbourg.html" class="internal-link">Fineline</a><a href="tatoueur-realisme-strasbourg.html" class="internal-link">Réalisme</a><a href="tatoueur-japonais-strasbourg.html" class="internal-link">Japonais</a><a href="tatoueur-geometrique-strasbourg.html" class="internal-link">Géométrique</a><a href="tatoueur-tribal-strasbourg.html" class="internal-link">Tribal</a><a href="tatoueur-old-school-strasbourg.html" class="internal-link">Old School</a><a href="tatoueur-aquarelle-strasbourg.html" class="internal-link">Aquarelle</a><a href="tatoueur-dotwork-strasbourg.html" class="internal-link">Dotwork</a><a href="tatoueur-lettering-strasbourg.html" class="internal-link">Lettering</a></div>
-</section>
+
 
 <section class="seo-section">
   <h2 class="seo-section-title">Tatoueurs Blackwork dans d'autres villes</h2>
-  <p class="seo-section-sub">Retrouvez les meilleurs tatoueurs blackwork partout en France :</p>
-  <div class="internal-links"><a href="tatoueur-blackwork-paris.html" class="internal-link">Paris</a><a href="tatoueur-blackwork-lyon.html" class="internal-link">Lyon</a><a href="tatoueur-blackwork-bordeaux.html" class="internal-link">Bordeaux</a><a href="tatoueur-blackwork-marseille.html" class="internal-link">Marseille</a><a href="tatoueur-blackwork-toulouse.html" class="internal-link">Toulouse</a><a href="tatoueur-blackwork-nantes.html" class="internal-link">Nantes</a><a href="tatoueur-blackwork-montpellier.html" class="internal-link">Montpellier</a><a href="tatoueur-blackwork-lille.html" class="internal-link">Lille</a><a href="tatoueur-blackwork-rennes.html" class="internal-link">Rennes</a><a href="tatoueur-blackwork-nice.html" class="internal-link">Nice</a><a href="tatoueur-blackwork-grenoble.html" class="internal-link">Grenoble</a></div>
+  <p class="seo-section-sub">Retrouvez les tatoueurs blackwork partout en France :</p>
+  <div class="internal-links"><a href="/tatoueur-blackwork-paris" class="internal-link">Paris</a><a href="/tatoueur-blackwork-lyon" class="internal-link">Lyon</a><a href="/tatoueur-blackwork-bordeaux" class="internal-link">Bordeaux</a></div>
 </section>
 
 <!-- CTA -->
 <div class="cta-band">
   <div class="cta-band-text">Explore tous les<br><span>tatoueurs français →</span></div>
   <div class="cta-band-actions">
-    <a href="index.html" class="btn-primary">Voir tout l'annuaire</a>
-    <a href="inscription.html" class="btn-secondary">Inscrire mon studio</a>
+    <a href="/demande?style=Blackwork&amp;ville=Strasbourg" class="btn-primary">Décrire mon projet</a>
+    <a href="/" class="btn-secondary">Voir tout l'annuaire</a>
+    <a href="/inscription" class="cta-band-tatoueur">Tu es tatoueur ? Inscris ton studio</a>
   </div>
 </div>
 
@@ -620,7 +629,7 @@
 <footer>
   <div>
     <div class="footer-logo">ink<em>map</em></div>
-    <p style="margin-top:6px">Le premier annuaire des tatoueurs français</p>
+    <p style="margin-top:6px">L'annuaire des tatoueurs en France</p>
   </div>
   <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
     <small>© 2026 — INKMAP.FR</small>
@@ -649,7 +658,7 @@ async function chargerDepuisAirtable() {
     if (!res.ok) return;
     const { records } = await res.json();
     let nextId = tatoueurs.reduce((max, t) => Math.max(max, t.id), 0) + 1;
-    records.forEach(({ fields: f, instagramThumb }) => {
+    records.forEach(({ fields: f, instagramThumb, slug }) => {
       if (!f.Nom) return;
       const rawStyles = f.Styles || f.styles || [];
       const styles = Array.isArray(rawStyles)
@@ -673,6 +682,7 @@ async function chargerDepuisAirtable() {
         photo: allPhotos[0] || '',
         photos: allPhotos,
         instagramThumb: instagramThumb || '',
+        slug: slug || '',
         emoji: STYLE_EMOJI[styles[0]] || '✦',
       };
       const fNom = f.Nom.toLowerCase().trim();
@@ -715,6 +725,7 @@ function renderCard(t) {
     : (t.instagramThumb
       ? '<img src="' + t.instagramThumb + '" alt="Aperçu Instagram de ' + t.nom + '" style="width:100%;height:100%;object-fit:cover;display:block;" loading="lazy" />'
       : PLACEHOLDER_SVG);
+  if (t.slug) return renderCardLien(t, imgHtml);
   return `
     <div class="card" onclick="ouvrirModal(${t.id})">
       <div class="card-img">${imgHtml}</div>
@@ -736,11 +747,39 @@ function renderCard(t) {
     </div>`;
 }
 
+// Carte cliquable vers la fiche du tatoueur (même rendu que l'accueil)
+function renderCardLien(t, imgHtml) {
+  return `
+    <a class="card card-link" href="/tatoueur/${encodeURIComponent(t.slug)}">
+      <div class="card-img">${imgHtml}</div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-name">${t.nom}</div>
+          ${t.verifie ? '<span class="badge-verifie">✓ Vérifié</span>' : ''}
+        </div>
+        <div class="card-location">📍 ${t.ville}</div>
+        <div class="styles">${t.styles.map(s=>`<span class="style-tag">${s}</span>`).join('')}</div>
+        <div class="card-footer">
+          <div class="tarif">${tarifCarte(t)}</div>
+          <div class="card-actions"><span class="btn-voir">Voir la fiche →</span></div>
+        </div>
+      </div>
+    </a>`;
+}
+
+// Fiches avec une image d'abord (même logique que l'accueil, js/app.js)
+function prioriteAffichage(t) {
+  const aUneCover = !!(t.photo || t.instagramThumb);
+  if (aUneCover) return t.verifie ? 0 : 1;
+  return t.verifie ? 2 : 3;
+}
+
 function afficher(liste) {
+  liste = liste.slice().sort((a, b) => prioriteAffichage(a) - prioriteAffichage(b));
   document.getElementById('results-count').textContent = `— ${liste.length} résultat${liste.length>1?'s':''}`;
   document.getElementById('nb-resultats').textContent = liste.length;
   document.getElementById('grid').innerHTML = liste.length === 0
-    ? `<div class="no-results"><strong>Bientôt disponible</strong>Les premiers artistes ${PAGE_STYLE} à ${PAGE_VILLE} arrivent — <a href="inscription.html" style="color:var(--accent);text-decoration:none">inscris ton studio →</a></div>`
+    ? `<div class="no-results"><strong>Pas encore de tatoueur ici</strong>Décris ton projet quand même, on cherche un tatoueur pour toi. <a href="/demande?style=${encodeURIComponent(PAGE_STYLE)}&ville=${encodeURIComponent(PAGE_VILLE)}" style="color:var(--accent);text-decoration:none">Décrire mon projet →</a><br><a href="/inscription" style="color:var(--muted);font-size:0.85em">Tu es tatoueur ? Inscris ton studio</a></div>`
     : liste.map(renderCard).join('');
 }
 
@@ -768,7 +807,7 @@ function ouvrirModal(id) {
         <div style="font-size:0.75rem;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Profil non réclamé</div>
         <div style="font-size:0.85rem;color:var(--muted2)">C'est vous ? Réclamez ce profil gratuitement.</div>
       </div>
-      <a href="inscription.html?nom=${encodeURIComponent(t.nom)}&ville=${encodeURIComponent(t.ville)}&instagram=${encodeURIComponent(t.instagram)}&region=${encodeURIComponent(t.region)}&tarif=${t.tarif}" style="background:transparent;border:1px solid var(--accent);color:var(--accent);padding:10px 20px;border-radius:3px;font-family:'Space Grotesk',sans-serif;font-size:0.85rem;font-weight:600;text-decoration:none;white-space:nowrap">Réclamer ce profil →</a>
+      <a href="/inscription?nom=${encodeURIComponent(t.nom)}&ville=${encodeURIComponent(t.ville)}&instagram=${encodeURIComponent(t.instagram)}&region=${encodeURIComponent(t.region)}&tarif=${t.tarif}" style="background:transparent;border:1px solid var(--accent);color:var(--accent);padding:10px 20px;border-radius:3px;font-family:'Space Grotesk',sans-serif;font-size:0.85rem;font-weight:600;text-decoration:none;white-space:nowrap">Réclamer ce profil →</a>
     </div>` : `
     <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px">
       <span style="background:rgba(76,175,80,0.1);border:1px solid rgba(76,175,80,0.2);color:#4caf50;font-size:0.72rem;padding:3px 10px;border-radius:2px;font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:0.5px">✓ Profil vérifié</span>

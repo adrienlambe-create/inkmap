@@ -577,7 +577,13 @@
       .result-cta { padding: 24px; }
       footer { padding: 32px 20px; }
     }
+    .ville-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 4px 0 18px; }
+    .ville-chips-label { width: 100%; text-align: center; font-family: 'Space Mono', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted2); }
+    .ville-chip { background: transparent; border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; font-size: 0.85rem; color: var(--text); cursor: pointer; font-family: inherit; }
+    .ville-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
   </style>
+  <!-- Rempli au build par build-inject.js (pages style × ville qui ont des tatoueurs) -->
+  <script id="inkmap-pages">window.INKMAP_PAGES = [];</script>
   <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments);};</script>
   <script defer src="https://va.vercel-scripts.com/v1/script.js" data-sdkn="@vercel/analytics" data-sdkv="1.5.0"></script>
   <script defer src="https://va.vercel-scripts.com/v1/speed-insights/script.js" data-sdkn="@vercel/speed-insights" data-sdkv="1.2.0"></script>
@@ -585,8 +591,8 @@
 <body>
 
 <header>
-  <a href="../index.html" class="logo">ink<em>map</em></a>
-  <a href="../index.html" class="back-link">Annuaire</a>
+  <a href="/" class="logo">ink<em>map</em></a>
+  <a href="/" class="back-link">Annuaire</a>
 </header>
 
 <section class="quiz-hero">
@@ -747,8 +753,19 @@ const state = {
   currentQ: 0,
   scores: {},  // { styleSlug: nombre }
   history: [],  // pour le bouton retour
-  tatoueurs: []  // chargé depuis l'API
+  tatoueurs: [],  // chargé depuis l'API
+  ville: ''  // ville choisie sur l'écran de résultat ('' = toute la France)
 };
+
+const PAGES_NON_VIDES = new Set(window.INKMAP_PAGES || []);
+
+function cleTexte(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+// « Paris 11e, Marseille » → « Paris »
+function villePrincipale(v) {
+  return String(v || '').split(/[,/]/)[0].trim().replace(/\s+\d+(e|er|ème|eme)?$/i, '').trim();
+}
 
 const container = document.getElementById('quizContainer');
 
@@ -765,7 +782,9 @@ async function loadTatoueurs() {
       photo: (rec.fields?.Photos && rec.fields.Photos[0]?.thumbnails?.large?.url) || (rec.fields?.Photos && rec.fields.Photos[0]?.url) || '',
       nom: rec.fields?.Pseudo || rec.fields?.Nom || '',
       ville: rec.fields?.Ville || '',
-      styles: rec.fields?.Styles || [],
+      styles: Array.isArray(rec.fields?.Styles)
+        ? rec.fields.Styles
+        : String(rec.fields?.Styles || '').split(',').map(s => s.trim()).filter(Boolean),
       tarif: rec.fields?.Tarif || 0,
       instagramThumb: rec.instagramThumb || ''
     }));
@@ -869,12 +888,35 @@ function pickWinner() {
   return entries[0][0];
 }
 
-function findMatchingTatoueurs(styleLabel, max = 3) {
-  if (!state.tatoueurs.length) return [];
-  const matches = state.tatoueurs.filter(t => {
+function tatoueursDuStyle(styleLabel) {
+  return state.tatoueurs.filter(t => {
     if (!Array.isArray(t.styles)) return false;
     return t.styles.some(s => String(s).toLowerCase() === String(styleLabel).toLowerCase());
   });
+}
+
+// Villes où il y a des tatoueurs de ce style, de la plus fournie à la moins fournie
+// (« LYON », « Lyon » et « lyon » comptent pour la même ville, affichée « Lyon »)
+function joliNomVille(v) {
+  return v.toLowerCase().replace(/(^|[\s-])([a-zà-ÿ])/g, (m, sep, c) => sep + c.toUpperCase());
+}
+function villesDuStyle(styleLabel, max = 8) {
+  const compte = new Map();
+  tatoueursDuStyle(styleLabel).forEach(t => {
+    const v = villePrincipale(t.ville);
+    if (!v) return;
+    const cle = cleTexte(v);
+    const e = compte.get(cle) || { nom: joliNomVille(v), n: 0 };
+    e.n++;
+    compte.set(cle, e);
+  });
+  return [...compte.values()].sort((a, b) => b.n - a.n).slice(0, max).map(e => e.nom);
+}
+
+function findMatchingTatoueurs(styleLabel, max = 3) {
+  if (!state.tatoueurs.length) return [];
+  const matches = tatoueursDuStyle(styleLabel)
+    .filter(t => !state.ville || cleTexte(villePrincipale(t.ville)) === cleTexte(state.ville));
   // Vérifiés en premier, puis aléatoire
   matches.sort((a, b) => (b.verifie ? 1 : 0) - (a.verifie ? 1 : 0));
   // Petit shuffle dans le top
@@ -901,6 +943,21 @@ function renderResult() {
   const winner = pickWinner();
   const info = STYLES_INFO[winner] || STYLES_INFO.fineline;
   const tatoueurs = findMatchingTatoueurs(info.airtable, 3);
+  const villes = villesDuStyle(info.airtable);
+  const villesHtml = villes.length > 1 ? `
+      <div class="ville-chips">
+        <div class="ville-chips-label">Où veux-tu te faire tatouer ?</div>
+        <button class="ville-chip${state.ville ? '' : ' active'}" onclick="choisirVilleQuiz('')">Toute la France</button>
+        ${villes.map(v => `<button class="ville-chip${cleTexte(v) === cleTexte(state.ville) ? ' active' : ''}" onclick="choisirVilleQuiz('${esc(v).replace(/'/g, '&#39;')}')">${esc(v)}</button>`).join('')}
+      </div>` : '';
+  // Page « tous les tatoueurs » : seulement si elle a des tatoueurs (sinon elle est vide)
+  const villeLien = state.ville || villes[0] || '';
+  const pageStyleVille = villeLien ? `tatoueur-${info.slug}-${cleTexte(villeLien)}` : '';
+  const lienTous = PAGES_NON_VIDES.has(pageStyleVille)
+    ? `<a href="/${pageStyleVille}" class="btn-secondary">Voir tous les tatoueurs ${esc(info.label.toLowerCase())} à ${esc(villeLien)} →</a>`
+    : '';
+  const paramsDemande = new URLSearchParams({ style: info.airtable });
+  if (state.ville) paramsDemande.set('ville', state.ville);
   const tatoueursHtml = tatoueurs.length
     ? tatoueurs.map(t => `
         <a href="/tatoueur/${esc(t.slug)}" class="tatoueur-card">
@@ -914,7 +971,7 @@ function renderResult() {
           </div>
         </a>
       `).join('')
-    : `<p style="color:var(--muted2);font-size:0.95rem">On t'enverra une sélection d'artistes dès que tu décris ton projet.</p>`;
+    : `<p style="color:var(--muted2);font-size:0.95rem">Décris ton projet juste en dessous : on cherche les tatoueurs qui lui correspondent.</p>`;
 
   container.innerHTML = `
     <div class="result-card">
@@ -923,25 +980,32 @@ function renderResult() {
       <p class="result-desc">${esc(info.why)}</p>
     </div>
 
-    ${tatoueurs.length ? `
-      <h3 class="result-section-title">${tatoueurs.length} tatoueur${tatoueurs.length > 1 ? 's' : ''} <em>${esc(info.label.toLowerCase())}</em> pour toi</h3>
+    ${tatoueurs.length || state.ville ? `
+      <h3 class="result-section-title">${tatoueurs.length ? `${tatoueurs.length} tatoueur${tatoueurs.length > 1 ? 's' : ''} <em>${esc(info.label.toLowerCase())}</em> pour toi${state.ville ? ' à ' + esc(state.ville) : ''}` : `Tatoueurs <em>${esc(info.label.toLowerCase())}</em>`}</h3>
+      ${villesHtml}
       <div class="tatoueurs-list">${tatoueursHtml}</div>
     ` : ''}
 
     <div class="result-cta">
       <h3 class="result-cta-title">Tu veux qu'on te trouve <em>l'artiste qui te ressemble</em> ?</h3>
       <p class="result-cta-sub">Décris ton projet en 2 minutes : style, ville, budget, photos de référence. On te match avec les meilleurs tatoueurs ${esc(info.label.toLowerCase())} de France.</p>
-      <a href="/demande?style=${encodeURIComponent(info.airtable)}" class="result-cta-btn">Décrire mon projet →</a>
+      <a href="/demande?${esc(paramsDemande.toString())}" class="result-cta-btn">Décrire mon projet →</a>
     </div>
 
     <div class="result-actions">
       <button class="btn-secondary" onclick="restartQuiz()">↺ Refaire le quiz</button>
-      <a href="/tatoueur-${esc(info.slug)}-paris" class="btn-secondary">Voir tous les tatoueurs ${esc(info.label.toLowerCase())} →</a>
+      ${lienTous}
     </div>
   `;
 }
 
+window.choisirVilleQuiz = function(ville) {
+  state.ville = ville;
+  renderResult();
+};
+
 window.restartQuiz = function() {
+  state.ville = '';
   state.step = 'intro';
   render();
   window.scrollTo({ top: 0, behavior: 'smooth' });

@@ -8,6 +8,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { isPublie } = require('./api/_utils');
+const {
+  pagesAvecTatoueurs, appliquerLiensMarques, injecterListePages, retirerLiensVides,
+} = require('./partials/pages-style-ville');
 
 const BASE_ID = process.env.AIRTABLE_BASE_ID || 'appD1ZqrwZXTza0KR';
 const TABLE_ID = process.env.AIRTABLE_TABLE_ID || 'tbl5xdM5VGqrieG4a';
@@ -113,6 +116,8 @@ function parseRecords(records) {
       verifie: !!(f.Email || f.email),
       photo: photos[0] || '',
       photos,
+      // Image durable pour les cartes injectées au build (Blob, jamais une URL Airtable signée)
+      imageStable: (Array.isArray(indexed.photos) && indexed.photos[0]) || indexed.instagramThumb || '',
       instagramThumb: indexed.instagramThumb || '',
       emoji: STYLE_EMOJI[styles[0]] || '✦',
       createdAt: createdTime || '',
@@ -161,7 +166,7 @@ function buildStaticCard(t) {
 // matche plus). On detecte ce cas et on saute la page plutot que de la
 // corrompre — la sequence correcte reste generate-pages.js (regenere un
 // gabarit vierge) PUIS build-inject.js.
-function injectStyleCityPages(tatoueurs) {
+function injectStyleCityPages(tatoueurs, pages) {
   const dir = __dirname;
   const files = fs.readdirSync(dir).filter(f => /^tatoueur-.+-.+\.html$/.test(f));
   let injected = 0;
@@ -197,6 +202,7 @@ function injectStyleCityPages(tatoueurs) {
       region: t.region, styles: t.styles, tarif: t.tarif,
       instagram: t.instagram, bio: t.bio, verifie: t.verifie,
       photo: t.photo, photos: t.photos, emoji: t.emoji,
+      slug: t.slug, instagramThumb: t.instagramThumb,
     }));
     html = html.replace(
       /const tatoueurs\s*=\s*\[\];/,
@@ -251,6 +257,9 @@ function injectStyleCityPages(tatoueurs) {
       );
     }
 
+    // 5. Pas de lien vers une page style × ville vide (noindex)
+    html = retirerLiensVides(html, pages);
+
     fs.writeFileSync(filepath, html, 'utf-8');
     if (filtered.length > 0) {
       console.log(`✅ ${file} — ${filtered.length} artiste(s) injecté(s)`);
@@ -304,6 +313,33 @@ function injectHomepage(tatoueurs) {
 
   fs.writeFileSync(filepath, html, 'utf-8');
   console.log(`\n✅ index.html — ${tatoueurs.length} artistes injectés`);
+}
+
+// Outils et guides (pages écrites à la main) : liens marqués data-sv, liste des pages
+// non vides (window.INKMAP_PAGES) et, pour les outils qui affichent des tatoueurs,
+// une copie légère des fiches (window.INKMAP_TATOUEURS). Tout est idempotent.
+function injectOutilsEtGuides(tatoueurs, pages) {
+  const fiches = tatoueurs
+    .filter(t => t.slug)
+    .map(t => ({ nom: t.nom, ville: t.ville, styles: t.styles, slug: t.slug, image: t.imageStable, verifie: t.verifie }));
+  const jsonFiches = JSON.stringify(fiches).replace(/</g, '\\u003c');
+  let count = 0;
+  for (const dir of ['outils', 'guide']) {
+    const abs = path.join(__dirname, dir);
+    if (!fs.existsSync(abs)) continue;
+    for (const f of fs.readdirSync(abs).filter(x => x.endsWith('.html'))) {
+      const fp = path.join(abs, f);
+      const avant = fs.readFileSync(fp, 'utf-8');
+      let html = appliquerLiensMarques(avant, pages);
+      html = injecterListePages(html, pages);
+      html = html.replace(
+        /<script id="inkmap-tatoueurs">[\s\S]*?<\/script>/,
+        () => `<script id="inkmap-tatoueurs">window.INKMAP_TATOUEURS = ${jsonFiches};</script>`
+      );
+      if (html !== avant) { fs.writeFileSync(fp, html, 'utf-8'); count++; }
+    }
+  }
+  console.log(`✅ Outils et guides : ${count} page(s) mises à jour (${pages.size} pages style × ville non vides)`);
 }
 
 // Update sitemap based on which pages have content
@@ -413,8 +449,13 @@ async function main() {
   const tatoueurs = parseRecords(records);
   console.log(`   ${tatoueurs.length} profils valides\n`);
 
+  const pages = pagesAvecTatoueurs(tatoueurs, __dirname);
+
   console.log('── Injection pages style/ville ──');
-  const injected = injectStyleCityPages(tatoueurs);
+  const injected = injectStyleCityPages(tatoueurs, pages);
+
+  console.log('\n── Outils et guides ──');
+  injectOutilsEtGuides(tatoueurs, pages);
 
   console.log('\n── Injection homepage ──');
   injectHomepage(tatoueurs);

@@ -223,7 +223,23 @@
     .final-cta p { color: rgba(255,255,255,0.65); font-size: 0.9rem; max-width: 480px; margin: -8px auto 24px; line-height: 1.6; }
     .final-cta .final-secondary { background: none; border: 1px solid rgba(255,255,255,0.3); margin-left: 8px; }
     @media (max-width: 600px) { .price-table th, .price-table td { padding: 10px 8px; } .final-cta .final-secondary { margin: 10px 0 0; } }
+    [hidden] { display: none !important; }
+
+    /* Tatoueurs du style choisi, sous le prix */
+    .result-artistes { margin-top: 24px; text-align: left; }
+    .result-artistes-titre { font-family: 'Space Mono', monospace; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); margin-bottom: 10px; text-align: center; }
+    .result-artistes-liste { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .artiste-mini { display: block; text-decoration: none; color: var(--text); background: var(--card, #fff); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; transition: border-color .15s; }
+    .artiste-mini:hover { border-color: var(--accent); }
+    .artiste-mini-img { aspect-ratio: 1 / 1; background: #111; display: flex; align-items: center; justify-content: center; color: #fff; font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; }
+    .artiste-mini-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .artiste-mini-nom { font-size: 0.8rem; font-weight: 600; padding: 8px 8px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .artiste-mini-ville { font-size: 0.7rem; color: var(--muted2); padding: 2px 8px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (max-width: 420px) { .artiste-mini-nom { font-size: 0.72rem; } }
   </style>
+  <!-- Remplis au build par build-inject.js (pages style × ville non vides, fiches publiées) -->
+  <script id="inkmap-pages">window.INKMAP_PAGES = [];</script>
+  <script id="inkmap-tatoueurs">window.INKMAP_TATOUEURS = [];</script>
     <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments);};</script>
   <script defer src="https://va.vercel-scripts.com/v1/script.js" data-sdkn="@vercel/analytics" data-sdkv="1.5.0"></script>
   <script defer src="https://va.vercel-scripts.com/v1/speed-insights/script.js" data-sdkn="@vercel/speed-insights" data-sdkv="1.2.0"></script>
@@ -309,6 +325,10 @@
     <div class="result-price" id="resultPrice">—</div>
     <div class="result-detail" id="resultDetail"></div>
     <div class="result-disclaimer">Estimation indicative : le prix final dépend de l'artiste, de la complexité du dessin et du nombre de séances.</div>
+    <div class="result-artistes" id="resultArtistes" hidden>
+      <div class="result-artistes-titre" id="resultArtistesTitre"></div>
+      <div class="result-artistes-liste" id="resultArtistesListe"></div>
+    </div>
     <div class="result-cta">
       <a href="/demande" id="resultDemande">Trouver un tatoueur pour ce projet →</a>
       <div class="result-hint">Décris ton projet en 2 minutes, on le transmet aux tatoueurs qui correspondent. Gratuit.</div>
@@ -488,19 +508,19 @@
   <h2>Trouve un <em>tatoueur</em> par style et par ville</h2>
   <p class="city-links-intro">Maintenant que tu as une idée du budget, découvre les tatoueurs Inkmap par style et par ville, avec un lien direct vers leur Instagram.</p>
   <div class="city-links-grid">
-    <a href="/tatoueur-fineline-paris">Tatoueur fineline Paris</a>
-    <a href="/tatoueur-fineline-lyon">Tatoueur fineline Lyon</a>
-    <a href="/tatoueur-fineline-bordeaux">Tatoueur fineline Bordeaux</a>
-    <a href="/tatoueur-blackwork-paris">Tatoueur blackwork Paris</a>
-    <a href="/tatoueur-blackwork-lyon">Tatoueur blackwork Lyon</a>
-    <a href="/tatoueur-blackwork-bordeaux">Tatoueur blackwork Bordeaux</a>
-    <a href="/tatoueur-realisme-paris">Tatoueur réalisme Paris</a>
-    <a href="/tatoueur-realisme-bordeaux">Tatoueur réalisme Bordeaux</a>
-    <a href="/tatoueur-japonais-paris">Tatoueur japonais Paris</a>
-    <a href="/tatoueur-old-school-paris">Tatoueur old school Paris</a>
-    <a href="/tatoueur-geometrique-paris">Tatoueur géométrique Paris</a>
-    <a href="/tatoueur-lettering-paris">Tatoueur lettering Paris</a>
-    <a href="/tatoueur-aquarelle-paris">Tatoueur aquarelle Paris</a>
+    <a href="/tatoueur-fineline-paris" data-sv="tatoueur-fineline-paris" data-repli="masquer">Tatoueur fineline Paris</a>
+    <a href="/tatoueur-fineline-lyon" data-sv="tatoueur-fineline-lyon" data-repli="masquer">Tatoueur fineline Lyon</a>
+    <a href="/tatoueur-fineline-bordeaux" data-sv="tatoueur-fineline-bordeaux" data-repli="masquer">Tatoueur fineline Bordeaux</a>
+    <a href="/tatoueur-blackwork-paris" data-sv="tatoueur-blackwork-paris" data-repli="masquer">Tatoueur blackwork Paris</a>
+    <a href="/tatoueur-blackwork-lyon" data-sv="tatoueur-blackwork-lyon" data-repli="masquer">Tatoueur blackwork Lyon</a>
+    <a href="/tatoueur-blackwork-bordeaux" data-sv="tatoueur-blackwork-bordeaux" data-repli="masquer">Tatoueur blackwork Bordeaux</a>
+    <a href="/tatoueur-realisme-paris" data-sv="tatoueur-realisme-paris" data-repli="masquer">Tatoueur réalisme Paris</a>
+    <a href="/tatoueur-realisme-bordeaux" data-sv="tatoueur-realisme-bordeaux" data-repli="masquer">Tatoueur réalisme Bordeaux</a>
+    <a href="/tatoueur-japonais-paris" data-sv="tatoueur-japonais-paris" data-repli="masquer">Tatoueur japonais Paris</a>
+    <a href="/tatoueur-old-school-paris" data-sv="tatoueur-old-school-paris" data-repli="masquer">Tatoueur old school Paris</a>
+    <a href="/tatoueur-geometrique-paris" data-sv="tatoueur-geometrique-paris" data-repli="masquer">Tatoueur géométrique Paris</a>
+    <a href="/tatoueur-lettering-paris" data-sv="tatoueur-lettering-paris" data-repli="masquer">Tatoueur lettering Paris</a>
+    <a href="/tatoueur-aquarelle-paris" data-sv="tatoueur-aquarelle-paris" data-repli="masquer">Tatoueur aquarelle Paris</a>
   </div>
 </section>
 
@@ -575,13 +595,52 @@ const VILLE_NAMES = {
   'nice': 'Nice', 'autre': ''
 };
 
-// Pages style × ville qui ont des tatoueurs (les autres sont vides et non indexées)
-const PAGES_STYLE_VILLE = new Set([
-  'fineline-paris', 'fineline-lyon', 'fineline-bordeaux',
-  'blackwork-paris', 'blackwork-lyon', 'blackwork-bordeaux',
-  'realisme-paris', 'realisme-bordeaux', 'japonais-paris', 'old-school-paris',
-  'geometrique-paris', 'lettering-paris', 'aquarelle-paris'
-]);
+// Pages style × ville qui ont des tatoueurs (les autres sont vides et non indexées).
+// Liste calculée au build (build-inject.js) ; vide en local sans build.
+const PAGES_STYLE_VILLE = new Set((window.INKMAP_PAGES || []).map(function(p) { return p.replace(/^tatoueur-/, ''); }));
+
+function cleTexte(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+}
+function echapper(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+// Jusqu'à 3 vrais tatoueurs du style choisi : ceux de la ville d'abord, ceux avec une image d'abord
+function afficherArtistes(styleSlug, villeNom) {
+  var bloc = document.getElementById('resultArtistes');
+  var fiches = window.INKMAP_TATOUEURS || [];
+  var cleStyle = cleTexte(styleSlug);
+  var cleVille = cleTexte(villeNom);
+  var duStyle = fiches.filter(function(t) {
+    return (t.styles || []).some(function(s) { return cleTexte(s) === cleStyle; });
+  });
+  var dansLaVille = function(t) { return cleVille && cleTexte(String(t.ville).split(',')[0]).indexOf(cleVille) === 0; };
+  duStyle.sort(function(a, b) {
+    return (dansLaVille(b) - dansLaVille(a)) || ((b.image ? 1 : 0) - (a.image ? 1 : 0)) || ((b.verifie ? 1 : 0) - (a.verifie ? 1 : 0));
+  });
+  // S'il y en a dans la ville choisie, on ne montre qu'eux ; sinon les meilleurs du style ailleurs
+  var dansVille = duStyle.filter(dansLaVille);
+  var choix = (dansVille.length ? dansVille : duStyle).slice(0, 3);
+  if (!choix.length) { bloc.hidden = true; return; }
+  var nbVille = dansVille.length;
+  var styleNom = STYLE_NAMES[styleSlug].toLowerCase();
+  document.getElementById('resultArtistesTitre').textContent = nbVille
+    ? 'Des tatoueurs ' + styleNom + ' à ' + villeNom
+    : 'Des tatoueurs ' + styleNom + ' sur Inkmap';
+  document.getElementById('resultArtistesListe').innerHTML = choix.map(function(t) {
+    var img = t.image
+      ? '<img src="' + echapper(t.image) + '" alt="Tatouage par ' + echapper(t.nom) + '" loading="lazy" />'
+      : echapper(String(t.nom).charAt(0).toUpperCase());
+    return '<a class="artiste-mini" href="/tatoueur/' + encodeURIComponent(t.slug) + '">' +
+      '<div class="artiste-mini-img">' + img + '</div>' +
+      '<div class="artiste-mini-nom">' + echapper(t.nom) + '</div>' +
+      '<div class="artiste-mini-ville">📍 ' + echapper(t.ville) + '</div></a>';
+  }).join('');
+  bloc.hidden = false;
+}
 
 document.querySelectorAll('.calc-opt').forEach(function(opt) {
   opt.addEventListener('click', function() {
@@ -623,6 +682,8 @@ function calculer() {
     link.href = '/';
     link.textContent = "Explorer l'annuaire";
   }
+
+  afficherArtistes(selections.style, ville);
 
   var box = document.getElementById('resultBox');
   box.classList.add('visible');

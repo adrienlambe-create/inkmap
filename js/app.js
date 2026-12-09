@@ -115,7 +115,7 @@ function renderCard(t) {
 
 function noResultsHTML(style, ville) {
   if (tatoueurs.length === 0) {
-    return `<div class="no-results"><strong>Bientôt disponible</strong>Les premiers tatoueurs arrivent — <a href="inscription.html" style="color:var(--accent);text-decoration:none">inscris ton studio →</a></div>`;
+    return `<div class="no-results"><strong>Bientôt disponible</strong>Les premiers tatoueurs arrivent — <a href="/inscription" style="color:var(--accent);text-decoration:none">inscris ton studio →</a></div>`;
   }
   if (style && ville) {
     return `<div class="no-results-rich" id="zero-results-message">
@@ -125,7 +125,7 @@ function noResultsHTML(style, ville) {
       <div class="nr-actions">
         <button class="btn-primary" style="font-size:0.72rem;padding:12px 22px" onclick="supprimerFiltreVille()">Voir tous les ${esc(style)} en France →</button>
         <button class="btn-secondary" style="font-size:0.72rem;padding:12px 22px" onclick="supprimerFiltreStyle()">Voir tous les tatoueurs à ${esc(ville)} →</button>
-        <a href="inscription.html" class="btn-secondary" style="font-size:0.72rem;padding:12px 22px">Inscrire mon studio</a>
+        <a href="/inscription" class="btn-secondary" style="font-size:0.72rem;padding:12px 22px">Inscrire mon studio</a>
       </div>
     </div>`;
   }
@@ -136,7 +136,7 @@ function noResultsHTML(style, ville) {
       <p class="nr-sub">Pas encore de tatoueur ${esc(style)} sur Inkmap — mais ça arrive.</p>
       <div class="nr-actions">
         <button class="btn-primary" style="font-size:0.72rem;padding:12px 22px" onclick="filtreRapide('',document.querySelector('.filter-btn'))">Voir tous les artistes →</button>
-        <a href="inscription.html" class="btn-secondary" style="font-size:0.72rem;padding:12px 22px">Inscrire mon studio</a>
+        <a href="/inscription" class="btn-secondary" style="font-size:0.72rem;padding:12px 22px">Inscrire mon studio</a>
       </div>
     </div>`;
   }
@@ -147,7 +147,7 @@ function noResultsHTML(style, ville) {
       <p class="nr-sub">Pas encore de tatoueur sur Inkmap à ${esc(ville)} — mais ça arrive.</p>
       <div class="nr-actions">
         <button class="btn-primary" style="font-size:0.72rem;padding:12px 22px" onclick="supprimerFiltreVille()">Voir tous les artistes →</button>
-        <a href="inscription.html" class="btn-secondary" style="font-size:0.72rem;padding:12px 22px">Inscrire mon studio</a>
+        <a href="/inscription" class="btn-secondary" style="font-size:0.72rem;padding:12px 22px">Inscrire mon studio</a>
       </div>
     </div>`;
   }
@@ -157,7 +157,7 @@ function noResultsHTML(style, ville) {
     <p class="nr-sub">Essaie d'élargir ta recherche : retire un filtre ou change de ville.</p>
     <div class="nr-actions">
       <button class="btn-primary" style="font-size:0.72rem;padding:12px 22px" onclick="document.getElementById('searchNom').value='';styleActif='';villeActive='';document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));document.querySelector('.filter-btn').classList.add('active');mettreAJourTags();filtrer()">Réinitialiser les filtres →</button>
-      <a href="inscription.html" class="btn-secondary" style="font-size:0.72rem;padding:12px 22px">Inscrire mon studio</a>
+      <a href="/inscription" class="btn-secondary" style="font-size:0.72rem;padding:12px 22px">Inscrire mon studio</a>
     </div>
   </div>`;
 }
@@ -441,7 +441,7 @@ function ouvrirModal(id) {
         <div style="font-size:0.75rem;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Profil non réclamé</div>
         <div style="font-size:0.85rem;color:var(--muted2)">C'est vous ? Réclamez ce profil gratuitement et personnalisez-le.</div>
       </div>
-      <a href="inscription.html?nom=${encodeURIComponent(t.nom)}&ville=${encodeURIComponent(t.ville)}&instagram=${encodeURIComponent(t.instagram)}&region=${encodeURIComponent(t.region)}&tarif=${t.tarif}" style="background:transparent;border:1px solid var(--accent);color:var(--accent);padding:10px 20px;border-radius:3px;font-family:'Space Grotesk',sans-serif;font-size:0.85rem;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .2s" onmouseover="this.style.background='rgba(192,57,43,0.1)'" onmouseout="this.style.background='transparent'">Réclamer ce profil →</a>
+      <a href="/inscription?nom=${encodeURIComponent(t.nom)}&ville=${encodeURIComponent(t.ville)}&instagram=${encodeURIComponent(t.instagram)}&region=${encodeURIComponent(t.region)}&tarif=${t.tarif}" style="background:transparent;border:1px solid var(--accent);color:var(--accent);padding:10px 20px;border-radius:3px;font-family:'Space Grotesk',sans-serif;font-size:0.85rem;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .2s" onmouseover="this.style.background='rgba(192,57,43,0.1)'" onmouseout="this.style.background='transparent'">Réclamer ce profil →</a>
     </div>` : `
     <div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.06);display:flex;align-items:center;gap:8px">
       <span style="background:rgba(76,175,80,0.1);border:1px solid rgba(76,175,80,0.2);color:#4caf50;font-size:0.72rem;padding:3px 10px;border-radius:2px;font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:0.5px">✓ Profil vérifié</span>
@@ -667,7 +667,7 @@ function afficherMessageVilleGrise(ville) {
       <p class="nr-sub">En attendant tu peux :</p>
       <div class="nr-actions">
         <button class="btn-primary" style="font-size:0.72rem;padding:12px 22px" onclick="supprimerFiltreVille();supprimerFiltreStyle()">Voir tous les tatoueurs disponibles →</button>
-        <a href="inscription.html" class="btn-secondary" style="font-size:0.72rem;padding:12px 22px">Inscrire mon studio à ${esc(ville)}</a>
+        <a href="/inscription" class="btn-secondary" style="font-size:0.72rem;padding:12px 22px">Inscrire mon studio à ${esc(ville)}</a>
       </div>
     </div>`;
   requestAnimationFrame(() => {

@@ -506,7 +506,10 @@
       .lead-cta-section { padding: 56px 24px; }
       footer { padding: 24px; }
     }
+    [hidden] { display: none !important; }
   </style>
+  <!-- Rempli au build par build-inject.js (pages style × ville qui ont des tatoueurs) -->
+  <script id="inkmap-pages">window.INKMAP_PAGES = [];</script>
     <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments);};window.si=window.si||function(){(window.siq=window.siq||[]).push(arguments);};</script>
   <script defer src="https://va.vercel-scripts.com/v1/script.js" data-sdkn="@vercel/analytics" data-sdkv="1.5.0"></script>
   <script defer src="https://va.vercel-scripts.com/v1/speed-insights/script.js" data-sdkn="@vercel/speed-insights" data-sdkv="1.2.0"></script>
@@ -514,8 +517,8 @@
 <body>
 
 <header>
-  <a href="../index.html" class="logo">ink<em>map</em></a>
-  <a href="../index.html" class="back-link">← Annuaire</a>
+  <a href="/" class="logo">ink<em>map</em></a>
+  <a href="/" class="back-link">← Annuaire</a>
 </header>
 
 <!-- HERO -->
@@ -602,47 +605,47 @@
   <div class="section-tag"><span></span> Styles reconnus</div>
   <h2 class="section-h2">Les <em>13 styles</em> que l'IA identifie le mieux</h2>
   <div class="styles-grid">
-    <a href="/tatoueur-fineline-paris" class="style-card">
+    <a href="/tatoueur-fineline-paris" data-sv="tatoueur-fineline-paris" data-repli="/demande?style=Fineline" class="style-card">
       <h3>Fineline</h3>
       <p>Traits ultra-fins, motifs minimalistes, botanique, micro-réalisme.</p>
       <div class="style-card-arrow">Voir les artistes →</div>
     </a>
-    <a href="/tatoueur-blackwork-paris" class="style-card">
+    <a href="/tatoueur-blackwork-paris" data-sv="tatoueur-blackwork-paris" data-repli="/demande?style=Blackwork" class="style-card">
       <h3>Blackwork</h3>
       <p>Aplats noirs purs, formes organiques, pieces tribales modernes.</p>
       <div class="style-card-arrow">Voir les artistes →</div>
     </a>
-    <a href="/tatoueur-realisme-paris" class="style-card">
+    <a href="/tatoueur-realisme-paris" data-sv="tatoueur-realisme-paris" data-repli="/demande?style=R%C3%A9alisme" class="style-card">
       <h3>Réalisme</h3>
       <p>Portraits, animaux, scènes photographiques en noir & gris ou couleur.</p>
       <div class="style-card-arrow">Voir les artistes →</div>
     </a>
-    <a href="/tatoueur-japonais-paris" class="style-card">
+    <a href="/tatoueur-japonais-paris" data-sv="tatoueur-japonais-paris" data-repli="/demande?style=Japonais" class="style-card">
       <h3>Japonais</h3>
       <p>Irezumi traditionnel : dragons, carpes koï, vagues, sleeves complets.</p>
       <div class="style-card-arrow">Voir les artistes →</div>
     </a>
-    <a href="/tatoueur-geometrique-paris" class="style-card">
+    <a href="/tatoueur-geometrique-paris" data-sv="tatoueur-geometrique-paris" data-repli="/demande?style=G%C3%A9om%C3%A9trique" class="style-card">
       <h3>Géométrique</h3>
       <p>Mandalas, dotwork géométrique, patterns sacrés, lignes précises.</p>
       <div class="style-card-arrow">Voir les artistes →</div>
     </a>
-    <a href="/tatoueur-aquarelle-paris" class="style-card">
+    <a href="/tatoueur-aquarelle-paris" data-sv="tatoueur-aquarelle-paris" data-repli="/demande?style=Aquarelle" class="style-card">
       <h3>Aquarelle</h3>
       <p>Effet peinture à l'eau, dégradés, couleurs diluées, éclaboussures.</p>
       <div class="style-card-arrow">Voir les artistes →</div>
     </a>
-    <a href="/tatoueur-lettering-paris" class="style-card">
+    <a href="/tatoueur-lettering-paris" data-sv="tatoueur-lettering-paris" data-repli="/demande?style=Lettering" class="style-card">
       <h3>Lettering</h3>
       <p>Calligraphie, scripts, citations, prénoms, typographies travaillées.</p>
       <div class="style-card-arrow">Voir les artistes →</div>
     </a>
-    <a href="/tatoueur-old-school-paris" class="style-card">
+    <a href="/tatoueur-old-school-paris" data-sv="tatoueur-old-school-paris" data-repli="/demande?style=Old%20School" class="style-card">
       <h3>Old School</h3>
       <p>Traditionnel américain : ancres, roses, contours gras, couleurs vives.</p>
       <div class="style-card-arrow">Voir les artistes →</div>
     </a>
-    <a href="/tatoueur-tribal-paris" class="style-card">
+    <a href="/demande?style=Tribal" data-sv="tatoueur-tribal-paris" data-repli="/demande?style=Tribal" class="style-card">
       <h3>Tribal</h3>
       <p>Polynésien, maori, motifs ancestraux, aplats noirs, symboles.</p>
       <div class="style-card-arrow">Voir les artistes →</div>
@@ -699,7 +702,7 @@
   <div class="related-links">
     <a href="./calculateur-tarif-tatouage">Calculateur de tarif tatouage</a>
     <a href="../guide/tatoueur-debutant-ou-experimente">Tatoueur débutant ou expérimenté ?</a>
-    <a href="../index.html#recherche">Parcourir l'annuaire des tatoueurs</a>
+    <a href="/#recherche">Parcourir l'annuaire des tatoueurs</a>
     <a href="/demande">Décrire mon projet de tatouage</a>
   </div>
 </section>
@@ -711,7 +714,7 @@
   </div>
   <div class="footer-meta">
     <small>© 2026 — INKMAP.FR</small>
-    <a href="/mentions-legales.html">Mentions légales</a>
+    <a href="/mentions-legales">Mentions légales</a>
   </div>
 </footer>
 
@@ -854,7 +857,10 @@
 
       // CTAs
       const slug = best.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      const url = STYLE_URL_MAP[slug] || STYLE_URL_MAP[best.toLowerCase()] || '/index.html#recherche';
+      // Page style × ville seulement si elle a des tatoueurs (liste injectée au build)
+      const pagesNonVides = new Set(window.INKMAP_PAGES || []);
+      const candidate = STYLE_URL_MAP[slug] || STYLE_URL_MAP[best.toLowerCase()] || '';
+      const url = candidate && pagesNonVides.has(candidate.slice(1)) ? candidate : '/#recherche';
       const ctaArtists = document.getElementById('iaCtaArtists');
       ctaArtists.href = url;
       document.getElementById('iaCtaArtistsStyle').textContent = best;

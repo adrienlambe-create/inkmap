@@ -6,6 +6,8 @@ const path = require('path');
 
 const HEADER_HTML = fs.readFileSync(path.join(__dirname, 'header.html'), 'utf-8');
 const FOOTER_HTML = fs.readFileSync(path.join(__dirname, 'footer.html'), 'utf-8');
+const { headerPourClients, lienDemande } = require('./header-clients');
+const { villeBase } = require('./pages-style-ville');
 
 function escHtml(s) {
   if (s == null) return '';
@@ -19,7 +21,7 @@ function escHtml(s) {
 
 function escAttr(s) { return escHtml(s); }
 
-function buildProfilePage({ tatoueur: t, slug, qrSvg, linkToStyleCity }) {
+function buildProfilePage({ tatoueur: t, slug, qrSvg, linkToStyleCity, similaires = [] }) {
   const displayName = t.pseudo || t.nom;
   const url = `https://inkmap.fr/tatoueur/${slug}`;
   const mainStyle = (t.styles && t.styles[0]) || '';
@@ -35,6 +37,13 @@ function buildProfilePage({ tatoueur: t, slug, qrSvg, linkToStyleCity }) {
 
   const instaHandle = (t.instagram || '').replace(/^@/, '').trim();
   const hasVisuels = (t.photos && t.photos.length > 0) || (t.instagramPosts && t.instagramPosts.length > 0);
+
+  // Ville « simple » pour les liens et le formulaire (« Paris, Marseille » → « Paris »)
+  const villeSimple = villeBase(String(t.ville || '').split(/[,/]/)[0]);
+  const hrefDemande = lienDemande(mainStyle, villeSimple);
+  const hrefDemandeAttr = hrefDemande.replace(/&/g, '&amp;');
+  // Page style × ville du style principal, seulement si elle a des tatoueurs
+  const pageStyleVille = mainStyle && linkToStyleCity ? linkToStyleCity(mainStyle, villeSimple) : null;
 
   // Titre pensé pour les recherches sur le nom du tatoueur : on dit ce que la
   // page apporte vraiment (Instagram, réalisations). « tatouage » plutôt que
@@ -72,7 +81,7 @@ function buildProfilePage({ tatoueur: t, slug, qrSvg, linkToStyleCity }) {
     '@type': 'TattooParlor',
     name: displayName,
     url,
-    ...(coverImg ? { image: t.photos } : {}),
+    ...(coverImg ? { image: (t.photos && t.photos.length) ? t.photos : [coverImg] } : {}),
     description: bioText,
     address: {
       '@type': 'PostalAddress',
@@ -85,27 +94,34 @@ function buildProfilePage({ tatoueur: t, slug, qrSvg, linkToStyleCity }) {
     ...(sameAs.length ? { sameAs } : {}),
   };
 
-  // JSON-LD Breadcrumb
+  // JSON-LD Breadcrumb : Accueil › page style × ville (si elle existe et a des tatoueurs) › fiche.
+  // Plus de lien « /#ville=… » : une URL avec fragment n'est pas valide pour Google.
+  const crumbs = [{ name: 'Inkmap', item: 'https://inkmap.fr/' }];
+  if (pageStyleVille) crumbs.push({ name: `Tatoueurs ${mainStyle.toLowerCase()} à ${villeSimple}`, item: `https://inkmap.fr${pageStyleVille}` });
+  crumbs.push({ name: displayName, item: url });
   const schemaBreadcrumb = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Inkmap', item: 'https://inkmap.fr/' },
-      { '@type': 'ListItem', position: 2, name: `Tatoueurs ${t.ville}`, item: `https://inkmap.fr/#ville=${encodeURIComponent(t.ville)}` },
-      { '@type': 'ListItem', position: 3, name: displayName, item: url },
-    ],
+    itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.item })),
   };
+  // Une seule entité par fiche (TattooParlor) : l'ancien doublon Person a été retiré.
 
-  // JSON-LD Person (identité)
-  const schemaPerson = {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: displayName,
-    jobTitle: 'Tatoueur',
-    url,
-    ...(sameAs.length ? { sameAs } : {}),
-    workLocation: { '@type': 'Place', name: t.ville },
-  };
+  // « Autres tatoueurs » : 3 fiches max, même ville d'abord
+  const toutesMemeVille = similaires.length > 0 && similaires.every(o => o.memeVille);
+  const titreSimilaires = toutesMemeVille
+    ? `Autres tatoueurs à ${villeSimple}`
+    : (mainStyle ? `D'autres tatoueurs ${mainStyle.toLowerCase()} sur Inkmap` : `D'autres tatoueurs sur Inkmap`);
+  const similairesHtml = similaires.map(o => `
+      <a class="similaire-card" href="/tatoueur/${escAttr(o.slug)}">
+        <div class="similaire-img">${o.image
+          ? `<img src="${escAttr(o.image)}" alt="Tatouage par ${escAttr(o.nom)}" loading="lazy" />`
+          : `<span>${escHtml(String(o.nom || '?').charAt(0).toUpperCase())}</span>`}</div>
+        <div class="similaire-body">
+          <div class="similaire-nom">${escHtml(o.nom)}</div>
+          <div class="similaire-ville">📍 ${escHtml(o.ville)}</div>
+          ${(o.styles || []).length ? `<div class="similaire-styles">${escHtml(o.styles.slice(0, 2).join(' · '))}</div>` : ''}
+        </div>
+      </a>`).join('');
 
   // Galerie photos
   const galleryHtml = (t.photos || [])
@@ -117,7 +133,7 @@ function buildProfilePage({ tatoueur: t, slug, qrSvg, linkToStyleCity }) {
   // Tags styles — avec liens vers pages style×ville quand dispo
   const stylesHtml = (t.styles || [])
     .map(s => {
-      const link = linkToStyleCity ? linkToStyleCity(s, t.ville) : null;
+      const link = linkToStyleCity ? linkToStyleCity(s, villeSimple) : null;
       return link
         ? `<a href="${link}" class="style-tag-link">${escHtml(s)}</a>`
         : `<span class="style-tag-static">${escHtml(s)}</span>`;
@@ -155,7 +171,6 @@ function buildProfilePage({ tatoueur: t, slug, qrSvg, linkToStyleCity }) {
 
   <script type="application/ld+json">${JSON.stringify(schemaTattoo)}</script>
   <script type="application/ld+json">${JSON.stringify(schemaBreadcrumb)}</script>
-  <script type="application/ld+json">${JSON.stringify(schemaPerson)}</script>
 
   <link rel="stylesheet" href="/styles.css" />
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
@@ -197,6 +212,8 @@ function buildProfilePage({ tatoueur: t, slug, qrSvg, linkToStyleCity }) {
       font-size: 0.75rem; color: var(--muted);
       letter-spacing: 3px; text-transform: uppercase;
     }
+    /* Pas de photo : l'initiale plutôt qu'un « Aucune photo » qui fait fiche vide */
+    .profile-cover-initiale { background: #111; color: #fff; font-size: 3.2rem; font-weight: 800; letter-spacing: 0; }
 
     .profile-tag {
       font-family: 'Space Mono', monospace;
@@ -432,6 +449,27 @@ function buildProfilePage({ tatoueur: t, slug, qrSvg, linkToStyleCity }) {
       line-height: 1.6; margin-bottom: 16px;
     }
 
+    /* ── AUTRES TATOUEURS ── */
+    .similaires-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .similaire-card { display: block; text-decoration: none; color: var(--text); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; background: #fff; transition: border-color .15s; }
+    .similaire-card:hover { border-color: var(--accent); }
+    .similaire-img { aspect-ratio: 4 / 3; background: #111; display: flex; align-items: center; justify-content: center; color: #fff; font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; }
+    .similaire-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .similaire-body { padding: 12px 14px 14px; }
+    .similaire-nom { font-weight: 700; font-size: 0.95rem; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .similaire-ville, .similaire-styles { font-size: 0.78rem; color: var(--muted2); }
+    .similaires-plus { display: inline-block; margin-top: 18px; color: var(--accent); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
+    @media (max-width: 720px) {
+      .similaires-grid { grid-template-columns: 1fr; gap: 10px; }
+      .similaire-card { display: grid; grid-template-columns: 88px 1fr; align-items: center; }
+      .similaire-img { aspect-ratio: 1 / 1; font-size: 1.4rem; }
+    }
+
+    /* ── PROFIL : ENCART TATOUEUR (réclamer / s'inscrire), discret ── */
+    .profile-claim { text-align: center; padding: 28px 20px 40px; border-top: 1px solid var(--border); background: #fafafa; }
+    .profile-claim p { font-size: 0.85rem; color: var(--muted); margin: 0; }
+    .profile-claim a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
     /* ── CTA JOIN ── */
     .cta-join {
       background: var(--text); color: #fff;
@@ -583,7 +621,7 @@ function buildProfilePage({ tatoueur: t, slug, qrSvg, linkToStyleCity }) {
 </head>
 <body>
 
-${HEADER_HTML}
+${headerPourClients(HEADER_HTML, hrefDemande)}
 
 <!-- HERO -->
 <section class="profile-hero">
@@ -591,7 +629,7 @@ ${HEADER_HTML}
     <div class="profile-cover">
       ${coverImg
         ? `<img src="${escAttr(coverImg)}" alt="Portfolio ${escAttr(displayName)} — tatoueur à ${escAttr(t.ville)}" />`
-        : `<div class="profile-cover-empty">Aucune photo</div>`}
+        : `<div class="profile-cover-empty profile-cover-initiale" aria-hidden="true">${escHtml(String(displayName || '?').charAt(0).toUpperCase())}</div>`}
     </div>
     <div>
       <div class="profile-tag">Profil tatoueur · ${escHtml(t.ville)}${t.region ? ' · ' + escHtml(t.region) : ''}</div>
@@ -612,7 +650,10 @@ ${HEADER_HTML}
         ${siteUrl
           ? `<a href="${escAttr(siteUrl)}" target="_blank" rel="noopener noreferrer" class="profile-cta-secondary">Site web →</a>`
           : ''}
-        <a href="#portfolio" class="profile-cta-secondary">Voir le portfolio</a>
+        ${galleryHtml
+          ? `<a href="#portfolio" class="profile-cta-secondary">Voir le portfolio</a>`
+          : (showInstaEmbeds ? `<a href="#apercu-instagram" class="profile-cta-secondary">Voir ses tatouages</a>` : '')}
+        <a href="${hrefDemandeAttr}" class="profile-cta-secondary">Décrire mon projet</a>
       </div>
     </div>
   </div>
@@ -669,19 +710,34 @@ ${showInstaEmbeds ? `
   <p class="insta-disclaimer">Photos affichées via l'embed officiel Instagram — chaque image renvoie au compte source. Aucune copie hébergée.</p>
   <div class="insta-claim-cta">
     <p>C'est ton compte ? Reprends la main sur cette page Inkmap en quelques secondes.</p>
-    <a href="/inscription.html?nom=${encodeURIComponent(t.nom)}&ville=${encodeURIComponent(t.ville)}${t.instagram ? '&instagram=' + encodeURIComponent(t.instagram) : ''}${t.type === 'Studio' ? '&type=studio' : ''}">Réclamer ce profil →</a>
+    <a href="/inscription?nom=${encodeURIComponent(t.nom)}&ville=${encodeURIComponent(t.ville)}${t.instagram ? '&instagram=' + encodeURIComponent(t.instagram) : ''}${t.type === 'Studio' ? '&type=studio' : ''}">Réclamer ce profil →</a>
   </div>
 </section>` : ''}
 
+${galleryHtml ? `
 <!-- PORTFOLIO -->
 <section class="profile-section" id="portfolio">
   <h2 class="profile-section-title">Portfolio</h2>
-  ${galleryHtml
-    ? `<div class="profile-gallery">${galleryHtml}</div>`
-    : `<div class="profile-no-photos">Le portfolio arrive bientôt.${!t.verifie ? ' <a href="/inscription.html?nom=' + encodeURIComponent(t.nom) + (t.type === 'Studio' ? '&type=studio' : '') + '" style="color:var(--accent)">Vous êtes ' + escHtml(displayName) + ' ? Réclamez ce profil →</a>' : ''}</div>`}
+  <div class="profile-gallery">${galleryHtml}</div>
+</section>` : ''}
+
+${similairesHtml ? `
+<!-- AUTRES TATOUEURS -->
+<section class="profile-section" id="autres-tatoueurs">
+  <h2 class="profile-section-title">${escHtml(titreSimilaires)}</h2>
+  <div class="similaires-grid">${similairesHtml}
+  </div>
+  ${pageStyleVille ? `<a class="similaires-plus" href="${pageStyleVille}">Voir tous les tatoueurs ${escHtml(mainStyle.toLowerCase())} à ${escHtml(villeSimple)} →</a>` : ''}
+</section>` : ''}
+
+<!-- CTA CLIENT -->
+<section class="cta-join">
+  <h2>Un projet${mainStyle ? ' ' + escHtml(mainStyle.toLowerCase()) : ''} à ${escHtml(villeSimple)} ?</h2>
+  <p>Décris-le en 2 minutes : on le transmet aux tatoueurs qui lui correspondent. Gratuit.</p>
+  <a href="${hrefDemandeAttr}">Décrire mon projet →</a>
 </section>
 
-${qrSvg ? `
+${qrSvg && galleryHtml ? `
 <!-- QR CODE -->
 <section class="profile-section profile-section-alt">
   <h2 class="profile-section-title">Partage rapide</h2>
@@ -694,12 +750,12 @@ ${qrSvg ? `
   </div>
 </section>` : ''}
 
-<!-- CTA JOIN -->
-<section class="cta-join">
-  <h2>${t.verifie ? `Envie d'apparaître comme ` + escHtml(displayName) + ` ?` : `Tu es ` + escHtml(displayName) + ` ?`}</h2>
-  <p>${t.verifie ? `Rejoins Inkmap, l'annuaire tatoueurs de France.` : `Réclame gratuitement ce profil et reprends la main dessus.`}</p>
-  <a href="/inscription.html${!t.verifie ? '?nom=' + encodeURIComponent(t.nom) + '&ville=' + encodeURIComponent(t.ville) + (t.instagram ? '&instagram=' + encodeURIComponent(t.instagram) : '') + (t.type === 'Studio' ? '&type=studio' : '') : ''}">${t.verifie ? 'Inscrire mon studio →' : 'Réclamer ce profil →'}</a>
-</section>
+<!-- ENCART TATOUEUR (discret) -->
+${!t.verifie ? `
+<section class="profile-claim">
+  <p>Tu es ${escHtml(displayName)} ? Réclame gratuitement cette fiche pour ajouter tes photos et tes infos.
+    <a href="/inscription?nom=${encodeURIComponent(t.nom)}&amp;ville=${encodeURIComponent(t.ville)}${t.instagram ? '&amp;instagram=' + encodeURIComponent(t.instagram) : ''}${t.type === 'Studio' ? '&amp;type=studio' : ''}">Réclamer ce profil →</a></p>
+</section>` : ''}
 
 ${t.verifie ? `
 <!-- EDIT LINK (profils vérifiés uniquement) -->

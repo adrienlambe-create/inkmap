@@ -4,6 +4,7 @@ const path = require('path');
 
 // Partials partagés (header, footer)
 const HEADER_HTML = fs.readFileSync(path.join(__dirname, 'partials/header.html'), 'utf-8');
+const { headerPourClients, lienDemande } = require('./partials/header-clients');
 const FOOTER_HTML = fs.readFileSync(path.join(__dirname, 'partials/footer.html'), 'utf-8');
 
 const STYLES = [
@@ -384,9 +385,9 @@ function buildLeadCta(style, city) {
   <div class="lead-cta-inner">
     <div class="lead-cta-text">
       <p class="lead-cta-title">Décris ton projet ${style.label.toLowerCase()} à ${city.label}, reçois 2-3 propositions d'artistes.</p>
-      <p class="lead-cta-sub">Gratuit · Réponse sous 48h</p>
+      <p class="lead-cta-sub">Gratuit · Sans engagement</p>
     </div>
-    <a href="demande.html?style=${encodeURIComponent(style.airtable)}&ville=${encodeURIComponent(city.label)}" class="lead-cta-btn">Décrire mon projet →</a>
+    <a href="/demande?style=${encodeURIComponent(style.airtable)}&amp;ville=${encodeURIComponent(city.label)}" class="lead-cta-btn">Décrire mon projet →</a>
   </div>
 </section>`;
 }
@@ -412,7 +413,7 @@ function buildSubstylesHtml(style) {
 // Phrases de clôture Inkmap
 const INKMAP_CLOSE = [
   `Inkmap recense les tatoueurs spécialisés dans ce style, partout en France, avec un lien direct vers leur travail.`,
-  `Chaque profil Inkmap est sélectionné pour la cohérence de son portfolio, la qualité de ses réalisations et son professionnalisme.`,
+  `Chaque profil Inkmap est relu à la main avant sa mise en ligne.`,
   `Inkmap vous permet de comparer les artistes, leurs tarifs et leurs univers pour trouver celui qui réalisera exactement le tatouage que vous imaginez.`,
   `Sur Inkmap, chaque fiche renvoie vers le compte Instagram de l'artiste : vous voyez son travail avant de le contacter.`,
 ];
@@ -478,14 +479,14 @@ function buildBreadcrumbSchema(style, city, url) {
 function buildInternalLinks(currentStyle, city) {
   return STYLES
     .filter(s => s.slug !== currentStyle.slug)
-    .map(s => `<a href="tatoueur-${s.slug}-${city.slug}.html" class="internal-link">${s.label}</a>`)
+    .map(s => `<a href="/tatoueur-${s.slug}-${city.slug}" class="internal-link">${s.label}</a>`)
     .join('');
 }
 
 function buildCityLinks(style, currentCity) {
   return CITIES
     .filter(c => c.slug !== currentCity.slug)
-    .map(c => `<a href="tatoueur-${style.slug}-${c.slug}.html" class="internal-link">${c.label}</a>`)
+    .map(c => `<a href="/tatoueur-${style.slug}-${c.slug}" class="internal-link">${c.label}</a>`)
     .join('');
 }
 
@@ -503,7 +504,9 @@ function buildPage(style, city) {
   const url = `https://inkmap.fr/${slug}`;
   const title = buildTitle(style, city);
   const desc = buildMetaDesc(style, city);
-  const intro = buildIntro(style, city);
+  const ctxVille = CITY_CONTEXT[city.slug].ctx;
+  const closeInkmap = getClose(style.slug, city.slug);
+  const hrefDemande = lienDemande(style.airtable, city.label);
   const s = STYLE_INTRO[style.slug];
   const faqSchema = buildFaqSchema(style);
   const breadcrumbSchema = buildBreadcrumbSchema(style, city, url);
@@ -862,10 +865,19 @@ function buildPage(style, city) {
     .breadcrumb span { color: var(--muted); margin: 0 4px; }
     .breadcrumb strong { color: var(--muted2); font-weight: 500; }
 
+    .seo-intro-suite { display: inline-block; margin: -8px 0 24px; color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.85rem; }
+    .cta-band-tatoueur { flex-basis: 100%; font-size: 0.8rem; color: inherit; opacity: 0.6; text-decoration: underline; }
+    .card-link { text-decoration: none; color: inherit; display: block; }
+
     @media (max-width: 768px) {
       .seo-section { padding: 40px 20px; }
       .seo-section-alt { padding-left: 20px; padding-right: 20px; }
-      .seo-hero { padding: 80px 20px 48px; }
+      .seo-hero { padding: 80px 20px 20px; }
+      /* Le premier tatoueur doit apparaître sans scroller : intro sur 3 lignes, stats masquées
+         (le nombre de résultats est déjà affiché juste au-dessus de la grille) */
+      .seo-intro { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 0; }
+      .seo-stats { display: none; }
+      .seo-intro-suite { margin: 6px 0 0; }
       .seo-hero h1 { font-size: clamp(2.4rem, 10vw, 4rem); letter-spacing: -1px; }
     }
 
@@ -877,14 +889,15 @@ function buildPage(style, city) {
 <body>
 
 
-${HEADER_HTML}
+${headerPourClients(HEADER_HTML, hrefDemande)}
 
 <!-- SEO HERO -->
 <section class="seo-hero">
   <div class="seo-hero-inner">
-    <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="index.html">Accueil</a> <span>›</span> <a href="tatoueur-${style.slug}-paris.html">${style.label}</a> <span>›</span> <strong>${city.label}</strong></nav>
+    <nav class="breadcrumb" aria-label="Fil d'Ariane"><a href="/">Accueil</a> <span>›</span> ${city.slug === 'paris' ? style.label : `<a href="/tatoueur-${style.slug}-paris">${style.label}</a>`} <span>›</span> <strong>${city.label}</strong></nav>
     <h1>Tatoueurs <em>${style.label}</em><br>à ${city.label}</h1>
-    <p class="seo-intro">${intro}</p>
+    <p class="seo-intro">${s.desc1}</p>
+    <a href="#guide-style" class="seo-intro-suite">Lire la suite ↓</a>
     <div class="seo-stats">
       <div class="seo-stat">
         <div class="seo-stat-num" id="nb-resultats">—</div>
@@ -915,11 +928,11 @@ ${substylesHtml}
 ${localInsight}
 
 <!-- GUIDE DU STYLE -->
-<section class="seo-section">
+<section class="seo-section" id="guide-style">
   <h2 class="seo-section-title">Guide : le tatouage ${style.label.toLowerCase()}</h2>
   <div class="seo-section-content">
-    <p>${s.desc1}</p>
     <p>${s.desc2}</p>
+    <p>${ctxVille} ${closeInkmap}</p>
   </div>
 </section>
 
@@ -956,8 +969,9 @@ ${localInsight}
 <div class="cta-band">
   <div class="cta-band-text">Explore tous les<br><span>tatoueurs français →</span></div>
   <div class="cta-band-actions">
-    <a href="index.html" class="btn-primary">Voir tout l'annuaire</a>
-    <a href="inscription.html" class="btn-secondary">Inscrire mon studio</a>
+    <a href="${hrefDemande.replace(/&/g, '&amp;')}" class="btn-primary">Décrire mon projet</a>
+    <a href="/" class="btn-secondary">Voir tout l'annuaire</a>
+    <a href="/inscription" class="cta-band-tatoueur">Tu es tatoueur ? Inscris ton studio</a>
   </div>
 </div>
 
@@ -992,7 +1006,7 @@ async function chargerDepuisAirtable() {
     if (!res.ok) return;
     const { records } = await res.json();
     let nextId = tatoueurs.reduce((max, t) => Math.max(max, t.id), 0) + 1;
-    records.forEach(({ fields: f, instagramThumb }) => {
+    records.forEach(({ fields: f, instagramThumb, slug }) => {
       if (!f.Nom) return;
       const rawStyles = f.Styles || f.styles || [];
       const styles = Array.isArray(rawStyles)
@@ -1016,6 +1030,7 @@ async function chargerDepuisAirtable() {
         photo: allPhotos[0] || '',
         photos: allPhotos,
         instagramThumb: instagramThumb || '',
+        slug: slug || '',
         emoji: STYLE_EMOJI[styles[0]] || '✦',
       };
       const fNom = f.Nom.toLowerCase().trim();
@@ -1058,6 +1073,7 @@ function renderCard(t) {
     : (t.instagramThumb
       ? '<img src="' + t.instagramThumb + '" alt="Aperçu Instagram de ' + t.nom + '" style="width:100%;height:100%;object-fit:cover;display:block;" loading="lazy" />'
       : PLACEHOLDER_SVG);
+  if (t.slug) return renderCardLien(t, imgHtml);
   return \`
     <div class="card" onclick="ouvrirModal(\${t.id})">
       <div class="card-img">\${imgHtml}</div>
@@ -1079,11 +1095,39 @@ function renderCard(t) {
     </div>\`;
 }
 
+// Carte cliquable vers la fiche du tatoueur (même rendu que l'accueil)
+function renderCardLien(t, imgHtml) {
+  return \`
+    <a class="card card-link" href="/tatoueur/\${encodeURIComponent(t.slug)}">
+      <div class="card-img">\${imgHtml}</div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-name">\${t.nom}</div>
+          \${t.verifie ? '<span class="badge-verifie">✓ Vérifié</span>' : ''}
+        </div>
+        <div class="card-location">📍 \${t.ville}</div>
+        <div class="styles">\${t.styles.map(s=>\`<span class="style-tag">\${s}</span>\`).join('')}</div>
+        <div class="card-footer">
+          <div class="tarif">\${tarifCarte(t)}</div>
+          <div class="card-actions"><span class="btn-voir">Voir la fiche →</span></div>
+        </div>
+      </div>
+    </a>\`;
+}
+
+// Fiches avec une image d'abord (même logique que l'accueil, js/app.js)
+function prioriteAffichage(t) {
+  const aUneCover = !!(t.photo || t.instagramThumb);
+  if (aUneCover) return t.verifie ? 0 : 1;
+  return t.verifie ? 2 : 3;
+}
+
 function afficher(liste) {
+  liste = liste.slice().sort((a, b) => prioriteAffichage(a) - prioriteAffichage(b));
   document.getElementById('results-count').textContent = \`— \${liste.length} résultat\${liste.length>1?'s':''}\`;
   document.getElementById('nb-resultats').textContent = liste.length;
   document.getElementById('grid').innerHTML = liste.length === 0
-    ? \`<div class="no-results"><strong>Bientôt disponible</strong>Les premiers artistes \${PAGE_STYLE} à \${PAGE_VILLE} arrivent — <a href="inscription.html" style="color:var(--accent);text-decoration:none">inscris ton studio →</a></div>\`
+    ? \`<div class="no-results"><strong>Pas encore de tatoueur ici</strong>Décris ton projet quand même, on cherche un tatoueur pour toi. <a href="/demande?style=\${encodeURIComponent(PAGE_STYLE)}&ville=\${encodeURIComponent(PAGE_VILLE)}" style="color:var(--accent);text-decoration:none">Décrire mon projet →</a><br><a href="/inscription" style="color:var(--muted);font-size:0.85em">Tu es tatoueur ? Inscris ton studio</a></div>\`
     : liste.map(renderCard).join('');
 }
 
@@ -1111,7 +1155,7 @@ function ouvrirModal(id) {
         <div style="font-size:0.75rem;color:var(--muted);font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Profil non réclamé</div>
         <div style="font-size:0.85rem;color:var(--muted2)">C'est vous ? Réclamez ce profil gratuitement.</div>
       </div>
-      <a href="inscription.html?nom=\${encodeURIComponent(t.nom)}&ville=\${encodeURIComponent(t.ville)}&instagram=\${encodeURIComponent(t.instagram)}&region=\${encodeURIComponent(t.region)}&tarif=\${t.tarif}" style="background:transparent;border:1px solid var(--accent);color:var(--accent);padding:10px 20px;border-radius:3px;font-family:'Space Grotesk',sans-serif;font-size:0.85rem;font-weight:600;text-decoration:none;white-space:nowrap">Réclamer ce profil →</a>
+      <a href="/inscription?nom=\${encodeURIComponent(t.nom)}&ville=\${encodeURIComponent(t.ville)}&instagram=\${encodeURIComponent(t.instagram)}&region=\${encodeURIComponent(t.region)}&tarif=\${t.tarif}" style="background:transparent;border:1px solid var(--accent);color:var(--accent);padding:10px 20px;border-radius:3px;font-family:'Space Grotesk',sans-serif;font-size:0.85rem;font-weight:600;text-decoration:none;white-space:nowrap">Réclamer ce profil →</a>
     </div>\` : \`
     <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:flex;align-items:center;gap:8px">
       <span style="background:rgba(76,175,80,0.1);border:1px solid rgba(76,175,80,0.2);color:#4caf50;font-size:0.72rem;padding:3px 10px;border-radius:2px;font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:0.5px">✓ Profil vérifié</span>
