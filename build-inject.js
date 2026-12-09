@@ -441,6 +441,32 @@ function injectAnalytics(rootDir) {
   console.log(`✅ Vercel Analytics injecté dans ${count} pages`);
 }
 
+// Injecte le script de mesure (js/mesure.js) dans toutes les pages, seulement si
+// UMAMI_WEBSITE_ID est défini (sinon rien n'est ajouté). Idempotent : met à jour l'ID.
+function injectMesure(rootDir) {
+  const id = (process.env.UMAMI_WEBSITE_ID || '').trim();
+  if (!/^[0-9a-f-]{36}$/i.test(id)) { console.log('ℹ️  Mesure non injectée (UMAMI_WEBSITE_ID absent)'); return; }
+  const SNIPPET = `<script defer src="/js/mesure.js" data-site="${id}"></script>`;
+  const RE = /<script defer src="\/js\/mesure\.js" data-site="[^"]*"><\/script>/;
+  const SKIP_DIRS = new Set(['node_modules', '_private', '_backups', '.git', '.netlify', '.vercel', 'api', 'netlify', 'scripts', 'ruflo']);
+  let count = 0;
+  (function walk(dir) {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (entry.name.startsWith('.') || SKIP_DIRS.has(entry.name)) continue;
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) { walk(full); continue; }
+      if (!entry.isFile() || !entry.name.endsWith('.html')) continue;
+      let html = fs.readFileSync(full, 'utf-8');
+      if (RE.test(html)) html = html.replace(RE, SNIPPET);
+      else if (html.includes('</head>')) html = html.replace('</head>', `  ${SNIPPET}\n</head>`);
+      else continue;
+      fs.writeFileSync(full, html);
+      count++;
+    }
+  })(rootDir);
+  console.log(`✅ Mesure injectée dans ${count} pages`);
+}
+
 async function main() {
   console.log('🔄 Fetch Airtable...');
   const records = await fetchAllRecords();
@@ -462,6 +488,7 @@ async function main() {
 
   console.log('\n── Injection Vercel Analytics ──');
   injectAnalytics(__dirname);
+  injectMesure(__dirname);
 
   console.log('\n── Mise à jour sitemap ──');
   updateSitemap(tatoueurs);

@@ -687,6 +687,7 @@ function calculer() {
 
   var box = document.getElementById('resultBox');
   box.classList.add('visible');
+  if (window.inkmapMesure) window.inkmapMesure('calcul-prix', { style: style, ville: ville || '' }, true);
   box.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 </script>

@@ -336,8 +336,8 @@ async function main() {
 
     if (!inFilter) {
       // Hors filtre : on garde la page, le cache et l'entrée d'index existants tels quels.
-      generated.push({ ...(oldIndex.get(slug) || {}), slug, nom: t.pseudo || t.nom, ville: t.ville });
-      thumbCache[rec.id] = oldThumbCache[rec.id] || { thumbUrl: '', posts: [], disabled: false };
+      generated.push({ ...(oldIndex.get(slug) || {}), slug, nom: t.pseudo || t.nom, ville: t.ville, instagramThumb: '' });
+      thumbCache[rec.id] = { ...(oldThumbCache[rec.id] || { posts: [], disabled: false }), thumbUrl: '' };
       continue;
     }
 
@@ -346,12 +346,10 @@ async function main() {
     await migratePhotos(t);
     if (BLOB_TOKEN && beforeCount) migratedCount += beforeCount;
 
-    // Si pas de photos uploadées, tente de scraper une thumbnail depuis Instagram
-    if (!t.photos.length) {
-      await scrapeInstaThumbForProfile(t, instaStats);
-    } else {
-      instaStats.skipped++;
-    }
+    // On ne copie plus d'images depuis Instagram (pas d'accord des tatoueurs) :
+    // les fiches sans photo montrent leurs posts via l'intégration officielle d'Instagram.
+    t.instagramThumb = '';
+    instaStats.skipped++;
 
     // Cache pour l'API runtime
     thumbCache[rec.id] = {

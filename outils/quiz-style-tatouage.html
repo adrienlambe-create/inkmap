@@ -941,6 +941,7 @@ const PLACEHOLDER_EMOJI = {
 
 function renderResult() {
   const winner = pickWinner();
+  if (window.inkmapMesure) window.inkmapMesure('quiz-termine', { style: winner }, true);
   const info = STYLES_INFO[winner] || STYLES_INFO.fineline;
   const tatoueurs = findMatchingTatoueurs(info.airtable, 3);
   const villes = villesDuStyle(info.airtable);

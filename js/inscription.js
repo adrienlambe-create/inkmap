@@ -851,6 +851,7 @@ document.getElementById('inscriptionForm').addEventListener('submit', async func
     document.getElementById('formCard').classList.add('hide');
     document.getElementById('progressWrap').style.display = 'none';
     document.getElementById('success').classList.add('show');
+    if (window.inkmapMesure) window.inkmapMesure('inscription-envoyee');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     showToast('Inscription envoy\u00E9e avec succ\u00E8s !', 'success');
 

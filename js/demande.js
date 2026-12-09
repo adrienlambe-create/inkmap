@@ -175,6 +175,7 @@ function initSubmit() {
       if (r.ok) {
         $('#formState').classList.add('hidden');
         $('#successState').classList.remove('hidden');
+        if (window.inkmapMesure) window.inkmapMesure('demande-envoyee', { style: (payload.styles || []).join(', '), ville: payload.ville || '' });
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (r.status === 429) {
         flash('err', data.error || 'Trop de demandes. Réessaie plus tard.');
