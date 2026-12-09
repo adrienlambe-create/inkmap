@@ -158,6 +158,7 @@ function initSubmit() {
       telephone: $('#f-telephone').value.trim(),
       photos: state.photos,
       website: $('#website').value, // honeypot
+      alerteVille: !!($('#f-alerte') && $('#f-alerte').checked),
       ...(budget ? { budget } : {}),
     };
 

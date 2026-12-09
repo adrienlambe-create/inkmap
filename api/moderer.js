@@ -7,6 +7,7 @@
 const { airtableConfig, escHtml, STATUT_PUBLIE } = require('./_utils');
 const { verifyGeneric } = require('./_token');
 const rappelModeration = require('./_rappel-moderation');
+const { alerterClients } = require('./_alertes-ville');
 
 const STATUT_REFUSE = 'Refusé';
 const ACTIONS = {
@@ -109,7 +110,11 @@ module.exports = async (req, res) => {
     if (hook) {
       try { deployed = (await fetch(hook, { method: 'POST' })).ok; } catch (e) { console.error('[moderer] deploy hook', e.message); }
     }
-    deployMsg = deployed
+    // Clients qui attendaient un tatoueur dans le coin (case « Préviens-moi » de /demande)
+    let alertes = [];
+    try { alertes = await alerterClients(rec); } catch (e) { console.error('[moderer] alertes ville', e.message); }
+    if (alertes.length) deployMsg += `<p>${alertes.length} client${alertes.length > 1 ? 's' : ''} qui attendai${alertes.length > 1 ? 'ent' : 't'} un tatoueur dans le coin ${alertes.length > 1 ? 'ont' : 'a'} été prévenu${alertes.length > 1 ? 's' : ''} par email.</p>`;
+    deployMsg += deployed
       ? '<p>Le site est en cours de redéploiement : le profil sera en ligne d\'ici 2 à 3 minutes.</p>'
       : '<p class="muted">Le redéploiement automatique n\'a pas pu être lancé : relance un déploiement dans Vercel pour mettre le profil en ligne.</p>';
   }

@@ -2,6 +2,10 @@
 // Modèle en 2 phases : v1 stocke + notifie admin (matching manuel) ; v2 ajoutera le matching auto.
 
 const { cors, rateLimit, getIp, sanitize, validEmail, escHtml, airtableConfig, isPublie, sendAdminFallback } = require('./_utils');
+const { sign } = require('./_token');
+const { villesProches } = require('./_ville-proche');
+
+const BRIEF_TTL_MS = 30 * 24 * 60 * 60 * 1000; // lien de réponse valable 30 jours
 
 const MAX_DESCRIPTION = 2000;
 const MAX_PHOTOS = 3;
@@ -87,6 +91,7 @@ module.exports = async (req, res) => {
     ...(telephone ? { Telephone: telephone } : {}),
     ...(photos.length ? { Photos: photos } : {}),
     Statut: 'Nouvelle',
+    ...(body.alerteVille === true ? { 'Alerte ville': true } : {}),
   };
 
   let recordId = '';
@@ -186,18 +191,34 @@ async function fetchMatchingTatoueurs({ ville, styles }) {
   const targetVilles = splitVilles(ville);
   const stylesLower = styles.map(s => s.toLowerCase());
 
-  const matches = (data.records || []).filter(rec => {
+  // Tatoueurs joignables dont le style colle (Ville et Styles sont des textes "A, B" dans Airtable)
+  const eligibles = (data.records || []).filter(rec => {
     const f = rec.fields || {};
     if (!isPublie(f)) return false;
     if (f['Sans demandes']) return false;
     const tEmail = String(f.Email || '').trim();
     if (!validEmail(tEmail)) return false;
-    // Ville et Styles sont des textes "A, B" dans Airtable (parfois des listes)
-    if (!splitVilles(f.Ville).some(v => targetVilles.includes(v))) return false;
-    if (!stylesLower.length) return true; // pas de style demandé : tous les tatoueurs de la ville
+    if (!stylesLower.length) return true; // pas de style demandé : tous les styles
     const tStyles = splitList(f.Styles).map(s => s.toLowerCase());
     return tStyles.some(s => stylesLower.includes(s));
   });
+
+  let matches = eligibles.filter(rec => splitVilles(rec.fields.Ville).some(v => targetVilles.includes(v)));
+
+  // Personne dans la ville : on cherche à moins d'une heure (≈ 60 km), les plus proches d'abord
+  if (!matches.length && eligibles.length) {
+    const villesT = eligibles.flatMap(rec => splitVilles(rec.fields.Ville));
+    const proches = await villesProches(ville, villesT);
+    if (proches.size) {
+      const avecDistance = eligibles.map(rec => {
+        const ds = splitVilles(rec.fields.Ville).map(v => proches.get(v)).filter(d => d !== undefined);
+        return ds.length ? { rec, km: Math.min(...ds) } : null;
+      }).filter(Boolean).sort((a, b) => a.km - b.km);
+      const res = avecDistance.slice(0, MAX_TATOUEUR_NOTIFS).map(x => { x.rec.distanceKm = x.km; return x.rec; });
+      console.log(`[submit-request] aucun tatoueur à ${ville} : ${res.length} à moins de 60 km`);
+      return res;
+    }
+  }
 
   // Mélange et limite — évite de toujours notifier les mêmes premiers
   for (let i = matches.length - 1; i > 0; i--) {
@@ -219,14 +240,24 @@ async function notifyMatchingTatoueurs({ description, ville, styles, budget, zon
 
   const adminEmail = process.env.ADMIN_EMAIL || 'inkmap.contact@gmail.com';
   const styleLabel = styles[0] || 'tatouage';
-  const subject = `Une demande ${styleLabel} à ${ville} te concerne — Inkmap`;
 
   let sent = 0;
   for (const rec of matches) {
     const f = rec.fields || {};
     const to = String(f.Email).trim();
     const prenom = String(f.Pseudo || f.Nom || '').split(/\s+/)[0] || '';
-    const html = tatoueurEmailHtml({ prenom, description, ville, styles, budget, zoneCorps, photos, recordId });
+    const distanceKm = rec.distanceKm;
+    const subject = distanceKm !== undefined
+      ? `Une demande ${styleLabel} à ${ville} (à ${distanceKm} km de chez toi) — Inkmap`
+      : `Une demande ${styleLabel} à ${ville} te concerne — Inkmap`;
+    let briefLink = '';
+    try {
+      const token = sign({ did: recordId, tid: rec.id, exp: Date.now() + BRIEF_TTL_MS });
+      briefLink = `https://inkmap.fr/brief?t=${encodeURIComponent(token)}`;
+    } catch (e) {
+      console.error('[submit-request] lien brief impossible', e.message);
+    }
+    const html = tatoueurEmailHtml({ prenom, description, ville, styles, budget, zoneCorps, photos, recordId, briefLink, distanceKm });
     const ok = await resendSend({
       apiKey: RESEND_KEY,
       to,
@@ -240,7 +271,7 @@ async function notifyMatchingTatoueurs({ description, ville, styles, budget, zon
   console.log(`[submit-request] notifs tatoueurs : ${sent}/${matches.length} envoyées`);
 }
 
-function tatoueurEmailHtml({ prenom, description, ville, styles, budget, zoneCorps, photos, recordId }) {
+function tatoueurEmailHtml({ prenom, description, ville, styles, budget, zoneCorps, photos, recordId, briefLink, distanceKm }) {
   const photosHtml = photos && photos.length
     ? `<div style="margin-top:12px">${photos.map(p => `<img src="${escHtml(p.url)}" alt="inspi" style="max-width:120px;margin-right:8px;border-radius:4px;border:1px solid #e5e5e5" />`).join('')}</div>`
     : '';
@@ -253,7 +284,7 @@ function tatoueurEmailHtml({ prenom, description, ville, styles, budget, zoneCor
       </div>
       <h1 style="font-size:20px;margin:0 0 16px;font-weight:700">Une demande te concerne</h1>
       <p style="font-size:15px;color:#333;margin:0 0 20px">
-        ${greeting} un client cherche un tatoueur ${escHtml(stylesLabel.toLowerCase())} à <strong>${escHtml(ville)}</strong>. Voici son brief :
+        ${greeting} un client cherche un tatoueur ${escHtml(stylesLabel.toLowerCase())} à <strong>${escHtml(ville)}</strong>${distanceKm !== undefined ? ` (à ${distanceKm} km de chez toi, il n'y a pas encore de tatoueur Inkmap dans sa ville)` : ''}. Voici son brief :
       </p>
       <div style="background:#fafafa;border-left:3px solid #c0392b;padding:16px 20px;margin:24px 0">
         <table cellpadding="4" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px">
@@ -267,9 +298,9 @@ function tatoueurEmailHtml({ prenom, description, ville, styles, budget, zoneCor
       </div>
       <div style="background:#0d0d0d;color:#fff;border-radius:8px;padding:20px;margin:24px 0">
         <p style="font-size:14px;margin:0 0 12px;color:#fff">Ce client t'intéresse ?</p>
-        <p style="font-size:13px;color:rgba(255,255,255,0.75);margin:0 0 16px">Réponds simplement à cet email. On te met en relation directement avec lui.</p>
+        <p style="font-size:13px;color:rgba(255,255,255,0.75);margin:0 0 16px">${briefLink ? 'Clique sur « Je prends ce projet » : le client reçoit tout de suite ton profil Inkmap et ton Instagram pour te contacter.' : 'Réponds simplement à cet email. On te met en relation directement avec lui.'}</p>
         <p style="margin:0">
-          <a href="mailto:inkmap.contact@gmail.com?subject=Intéressé%20par%20la%20demande%20${encodeURIComponent(recordId || '')}" style="display:inline-block;background:#c0392b;color:#fff;font-weight:700;text-decoration:none;padding:12px 24px;border-radius:6px;font-size:14px">Je veux ce client →</a>
+          <a href="${briefLink ? escHtml(briefLink) : `mailto:inkmap.contact@gmail.com?subject=Intéressé%20par%20la%20demande%20${encodeURIComponent(recordId || '')}`}" style="display:inline-block;background:#c0392b;color:#fff;font-weight:700;text-decoration:none;padding:12px 24px;border-radius:6px;font-size:14px">Voir la demande et répondre →</a>
         </p>
       </div>
       <p style="font-size:13px;color:#666;margin:20px 0 0">

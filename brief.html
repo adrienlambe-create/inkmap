@@ -443,7 +443,9 @@
       if (!r.ok || !data.ok) {
         throw new Error(data.error || 'Erreur inattendue');
       }
-      showFeedback('✓ Ta réponse est enregistrée. Adrien est notifié et revient vers toi rapidement.', 'ok');
+      showFeedback(pendingStatut === 'Intéressé'
+        ? '✓ C\'est noté ! Le client reçoit ton profil Inkmap et ton Instagram par email : il va te contacter directement.'
+        : '✓ Ta réponse est enregistrée. Adrien est notifié et revient vers toi rapidement.', 'ok');
       document.querySelectorAll('.btn-action').forEach(b => b.disabled = true);
       btn.disabled = true;
       btn.textContent = 'Envoyé ✓';
