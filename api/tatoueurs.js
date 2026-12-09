@@ -81,8 +81,7 @@ module.exports = async (req, res) => {
         createdTime: rec.createdTime,
         slug,
         verifie,
-        // Plus de miniatures copiées depuis Instagram (voir generate-profiles.js).
-        instagramThumb: '',
+        instagramThumb: cached.thumbUrl || '',
         fields: Object.fromEntries(
           Object.entries(f).filter(([k]) => RETURN_FIELDS.includes(k))
         ),
