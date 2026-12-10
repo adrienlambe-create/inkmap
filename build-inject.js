@@ -10,7 +10,7 @@ const crypto = require('crypto');
 const { isPublie } = require('./api/_utils');
 const {
   pagesAvecTatoueurs, appliquerLiensMarques, injecterListePages, retirerLiensVides,
-  decouperPage, tatoueurDansPage,
+  decouperPage, tatoueurDansPage, pageOuverte,
 } = require('./partials/pages-style-ville');
 
 const BASE_ID = process.env.AIRTABLE_BASE_ID || 'appD1ZqrwZXTza0KR';
@@ -215,8 +215,9 @@ function injectStyleCityPages(tatoueurs, pages) {
       );
     }
 
-    // 3. Set index/noindex based on whether there are results
-    if (filtered.length > 0) {
+    // 3. index seulement si la page est ouverte (assez de tatoueurs, cf. seuilPage)
+    const ouverte = pages.has(`tatoueur-${styleSlug}-${citySlug}`);
+    if (ouverte) {
       html = html.replace(
         '<meta name="robots" content="noindex, follow" />',
         '<meta name="robots" content="index, follow" />'
@@ -228,8 +229,8 @@ function injectStyleCityPages(tatoueurs, pages) {
       );
     }
 
-    // 4. Build ItemList schema for pages with results
-    if (filtered.length > 0) {
+    // 4. Build ItemList schema for open pages
+    if (ouverte) {
       const itemListSchema = JSON.stringify({
         "@context": "https://schema.org",
         "@type": "ItemList",
@@ -253,7 +254,9 @@ function injectStyleCityPages(tatoueurs, pages) {
     html = retirerLiensVides(html, pages);
 
     fs.writeFileSync(filepath, html, 'utf-8');
-    if (filtered.length > 0) {
+    if (filtered.length > 0 && !ouverte) {
+      console.log(`◐  ${file} — ${filtered.length} artiste(s), sous le seuil (noindex)`);
+    } else if (filtered.length > 0) {
       console.log(`✅ ${file} — ${filtered.length} artiste(s) injecté(s)`);
       injected++;
     } else {
@@ -343,7 +346,7 @@ function updateSitemap(tatoueurs) {
   const pagesWithContent = [];
   for (const file of files) {
     const { style: styleSlug, ville: citySlug } = decouperPage(file);
-    const hasResults = tatoueurs.some(t => tatoueurDansPage(t, styleSlug, citySlug));
+    const hasResults = pageOuverte(tatoueurs, styleSlug, citySlug);
     if (hasResults) {
       pagesWithContent.push(`tatoueur-${styleSlug}-${citySlug}`);
     }

@@ -62,11 +62,25 @@ function tatoueurDansPage(t, styleSlug, citySlug) {
   return matchStyle && villeCorrespond(t.ville, citySlug);
 }
 
-// Set des pages (« tatoueur-fineline-paris ») qui ont au moins un tatoueur
+// Nombre minimum de tatoueurs pour ouvrir une page à Google (index + sitemap + liens).
+// Villes ajoutées en décembre 2026 : 2, pour éviter des pages qui montrent toutes le même
+// tatoueur. En dessous, la page existe et montre ses cartes, mais reste en noindex et non liée.
+const SEUIL_VILLE = { 'toulon': 2, 'saint-etienne': 2, 'le-havre': 2 };
+function seuilPage(citySlug) {
+  return SEUIL_VILLE[citySlug] || 1;
+}
+
+// La page style × ville est-elle ouverte (assez de tatoueurs) ?
+function pageOuverte(tatoueurs, styleSlug, citySlug) {
+  const n = tatoueurs.filter(t => tatoueurDansPage(t, styleSlug, citySlug)).length;
+  return n >= seuilPage(citySlug);
+}
+
+// Set des pages ouvertes (« tatoueur-fineline-paris »)
 function pagesAvecTatoueurs(tatoueurs, rootDir) {
   const set = new Set();
   for (const { page, style, ville } of listerPages(rootDir)) {
-    if (tatoueurs.some(t => tatoueurDansPage(t, style, ville))) set.add(page);
+    if (pageOuverte(tatoueurs, style, ville)) set.add(page);
   }
   return set;
 }
@@ -118,6 +132,6 @@ function retirerLiensVides(html, pages) {
 }
 
 module.exports = {
-  villeBase, villeCle, styleCle, listerPages, tatoueurDansPage, decouperPage, villeCorrespond,
+  villeBase, villeCle, styleCle, listerPages, tatoueurDansPage, decouperPage, villeCorrespond, pageOuverte, seuilPage,
   pagesAvecTatoueurs, appliquerLiensMarques, injecterListePages, retirerLiensVides,
 };
