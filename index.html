@@ -32,12 +32,11 @@
   </script>
   <!-- FAQPage schema uniquement sur faq.html — pas de doublon ici -->
   <!-- ItemList schema généré dynamiquement par build-inject.js -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://unpkg.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <!-- Polices chargées sans bloquer l'affichage (le texte s'affiche d'abord avec une police système) -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Space+Grotesk:wght@300..700&family=Space+Mono:wght@400;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Space+Grotesk:wght@300..700&family=Space+Mono:wght@400;700&display=swap"></noscript>
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { max-width: 100%; overflow-x: hidden; }
@@ -3410,13 +3409,17 @@
             <li><a href="/guide/statut-juridique-tatoueur">Guide : quel statut choisir</a></li>
             <li><a href="/guide/salaire-tatoueur-independant">Guide : salaire d'un tatoueur</a></li>
             <li><a href="/guide/trouver-clients-tatoueur">Guide : trouver des clients</a></li>
-            <li><a href="/guide/referencer-studio-tatouage-gratuit">Guide : referencer son studio</a></li>
+            <li><a href="/guide/referencer-studio-tatouage-gratuit">Guide : référencer son studio</a></li>
             <li><a href="/outils/calculateur-tarif-tatouage">Calculateur de tarif tattoo</a></li>
+            <li><a href="/guide/douleur-tatouage-zones">Douleur d'un tatouage par zone</a></li>
+            <li><a href="/guide/cicatrisation-tatouage">Cicatrisation jour par jour</a></li>
+            <li><a href="/guide/tatouage-fine-line">Guide du tatouage fine line</a></li>
+            <li><a href="/guide/tatouage-realisme">Guide du tatouage réaliste</a></li>
             <li><a href="/outils/identifier-style-tatouage">Identifier le style d'un tatouage</a></li>
             <li><a href="/outils/quiz-style-tatouage">Quiz : quel style te ressemble ?</a></li>
             <li><a href="/guide/tatoueur-debutant-ou-experimente">Guide : tatoueur débutant ou expérimenté</a></li>
             <li><a href="/outils/calculateur-devis-tatoueur">Calculateur de devis tatoueur</a></li>
-            <li><a href="/outils/calculateur-rentabilite-studio-tatouage">Calculateur de rentabilite</a></li>
+            <li><a href="/outils/calculateur-rentabilite-studio-tatouage">Calculateur de rentabilité</a></li>
             <li><a href="/mentions-legales">Mentions légales</a></li>
           </ul>
         </div>
@@ -3552,9 +3555,12 @@
       const open = section.classList.toggle('open');
       btn.setAttribute('aria-expanded', String(open));
       btn.textContent = open ? 'Masquer la carte' : 'Afficher la carte';
-      if (open && typeof map !== 'undefined') {
-        map.invalidateSize();
-        map.fitBounds([[42.3, -4.8], [51.1, 9.6]]);
+      if (open && typeof chargerCarte === 'function') {
+        chargerCarte().then(function(m) {
+          if (!m) return;
+          m.invalidateSize();
+          m.fitBounds([[42.3, -4.8], [51.1, 9.6]]);
+        });
       }
     });
   })();

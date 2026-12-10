@@ -645,18 +645,53 @@ function getCoords(ville) {
 // dépendance à un fournisseur de tuiles (CARTO exige désormais une clé API).
 // Les bornes doivent rester identiques à celles utilisées pour générer le SVG.
 const CARTE_BOUNDS = [[41.0, -5.6], [51.5, 10.0]];
-const map = L.map('carte', {
-  minZoom: 4.5, maxZoom: 7, zoomSnap: 0.25,
-  maxBounds: CARTE_BOUNDS, maxBoundsViscosity: 1,
-}).fitBounds([[42.3, -4.8], [51.1, 9.6]]); // France métropolitaine + Corse en entier
-map.attributionControl.setPrefix(false);
-L.imageOverlay('/carte-france.svg', CARTE_BOUNDS, { attribution: 'Contours © IGN Admin Express' }).addTo(map);
 
-const icone = L.divIcon({
-  className: '',
-  html: `<div style="width:28px;height:28px;background:#c0392b;border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 2px 8px rgba(0,0,0,0.5)"></div>`,
-  iconSize: [28,28], iconAnchor: [14,28], popupAnchor: [0,-32],
-});
+// Leaflet (≈ 45 Ko) n'est chargé que quand la carte approche de l'écran, ou quand on
+// l'ouvre sur mobile : l'annuaire s'affiche sans l'attendre.
+let map = null;
+let pinsEnAttente = null; // villes calculées avant que la carte soit prête
+let chargementCarte = null;
+
+function chargerCarte() {
+  if (chargementCarte) return chargementCarte;
+  chargementCarte = new Promise((resolve, reject) => {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(css);
+    const js = document.createElement('script');
+    js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    js.onload = resolve;
+    js.onerror = reject;
+    document.head.appendChild(js);
+  }).then(() => {
+    map = L.map('carte', {
+      minZoom: 4.5, maxZoom: 7, zoomSnap: 0.25,
+      maxBounds: CARTE_BOUNDS, maxBoundsViscosity: 1,
+    }).fitBounds([[42.3, -4.8], [51.1, 9.6]]); // France métropolitaine + Corse en entier
+    map.attributionControl.setPrefix(false);
+    L.imageOverlay('/carte-france.svg', CARTE_BOUNDS, { attribution: 'Contours © IGN Admin Express' }).addTo(map);
+    if (pinsEnAttente) placerPins(pinsEnAttente);
+    return map;
+  }).catch(err => {
+    chargementCarte = null; // on retentera au prochain déclencheur
+    console.warn('Carte indisponible', err);
+  });
+  return chargementCarte;
+}
+
+(function surveillerCarte() {
+  const el = document.getElementById('carte');
+  if (!el) return;
+  if (!('IntersectionObserver' in window)) {
+    window.addEventListener('load', chargerCarte);
+    return;
+  }
+  const obs = new IntersectionObserver(entries => {
+    if (entries.some(e => e.isIntersecting)) { obs.disconnect(); chargerCarte(); }
+  }, { rootMargin: '400px 0px' });
+  obs.observe(el);
+})();
 
 function afficherMessageVilleGrise(ville) {
   document.getElementById('results-count').textContent = '— 0 résultat';
@@ -713,6 +748,15 @@ function initialiserAffichage() {
     parVille[base].push(t);
   });
 
+  pinsEnAttente = parVille;
+  if (map) placerPins(parVille);
+
+  afficher(tatoueurs, false);
+  renderHeroWorks();
+}
+
+// Un pin par ville (rouge), plus des pins gris pour les grandes villes encore sans tatoueur
+function placerPins(parVille) {
   Object.entries(parVille).forEach(([ville, artistes]) => {
     const c = getCoords(ville) || getCoords(artistes[0].ville);
     if (!c) return;
@@ -758,9 +802,6 @@ function initialiserAffichage() {
       afficherMessageVilleGrise(ville);
     });
   });
-
-  afficher(tatoueurs, false);
-  renderHeroWorks();
 }
 
 // Bande de réalisations du haut de page : jusqu'à 14 fiches qui ont une image

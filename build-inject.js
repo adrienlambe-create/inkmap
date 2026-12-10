@@ -10,6 +10,7 @@ const crypto = require('crypto');
 const { isPublie } = require('./api/_utils');
 const {
   pagesAvecTatoueurs, appliquerLiensMarques, injecterListePages, retirerLiensVides,
+  decouperPage, tatoueurDansPage,
 } = require('./partials/pages-style-ville');
 
 const BASE_ID = process.env.AIRTABLE_BASE_ID || 'appD1ZqrwZXTza0KR';
@@ -168,14 +169,12 @@ function buildStaticCard(t) {
 // gabarit vierge) PUIS build-inject.js.
 function injectStyleCityPages(tatoueurs, pages) {
   const dir = __dirname;
-  const files = fs.readdirSync(dir).filter(f => /^tatoueur-.+-.+\.html$/.test(f));
+  const files = fs.readdirSync(dir).filter(f => decouperPage(f));
   let injected = 0;
   let skipped = 0;
 
   for (const file of files) {
-    const match = file.match(/^tatoueur-(.+)-(.+)\.html$/);
-    if (!match) continue;
-    const [, styleSlug, citySlug] = match;
+    const { style: styleSlug, ville: citySlug } = decouperPage(file);
 
     const filepath = path.join(dir, file);
     let html = fs.readFileSync(filepath, 'utf-8');
@@ -187,14 +186,7 @@ function injectStyleCityPages(tatoueurs, pages) {
     }
 
     // Filter artists matching this style/city
-    const filtered = tatoueurs.filter(t => {
-      const matchStyle = t.styles.some(s =>
-        s.toLowerCase().replace(/[éè]/g, 'e').replace(/[- ]/g, '') ===
-        styleSlug.toLowerCase().replace(/-/g, '')
-      );
-      const matchVille = villeBase(t.ville).toLowerCase() === citySlug.toLowerCase();
-      return matchStyle && matchVille;
-    });
+    const filtered = tatoueurs.filter(t => tatoueurDansPage(t, styleSlug, citySlug));
 
     // 1. Inject tatoueurs data into JS variable
     const safeData = filtered.map(t => ({
@@ -346,21 +338,12 @@ function injectOutilsEtGuides(tatoueurs, pages) {
 function updateSitemap(tatoueurs) {
   const today = new Date().toISOString().split('T')[0];
   const dir = __dirname;
-  const files = fs.readdirSync(dir).filter(f => /^tatoueur-.+-.+\.html$/.test(f));
+  const files = fs.readdirSync(dir).filter(f => decouperPage(f));
 
   const pagesWithContent = [];
   for (const file of files) {
-    const match = file.match(/^tatoueur-(.+)-(.+)\.html$/);
-    if (!match) continue;
-    const [, styleSlug, citySlug] = match;
-    const hasResults = tatoueurs.some(t => {
-      const matchStyle = t.styles.some(s =>
-        s.toLowerCase().replace(/[éè]/g, 'e').replace(/[- ]/g, '') ===
-        styleSlug.toLowerCase().replace(/-/g, '')
-      );
-      const matchVille = villeBase(t.ville).toLowerCase() === citySlug.toLowerCase();
-      return matchStyle && matchVille;
-    });
+    const { style: styleSlug, ville: citySlug } = decouperPage(file);
+    const hasResults = tatoueurs.some(t => tatoueurDansPage(t, styleSlug, citySlug));
     if (hasResults) {
       pagesWithContent.push(`tatoueur-${styleSlug}-${citySlug}`);
     }
@@ -380,6 +363,10 @@ function updateSitemap(tatoueurs) {
     { loc: '/guide/salaire-tatoueur-independant', priority: '0.7' },
     { loc: '/guide/tatoueur-statut-artiste-france', priority: '0.6' },
     { loc: '/outils/calculateur-tarif-tatouage', priority: '0.9' },
+    { loc: '/guide/douleur-tatouage-zones', priority: '0.8' },
+    { loc: '/guide/cicatrisation-tatouage', priority: '0.8' },
+    { loc: '/guide/tatouage-fine-line', priority: '0.8' },
+    { loc: '/guide/tatouage-realisme', priority: '0.8' },
     { loc: '/outils/calculateur-devis-tatoueur', priority: '0.7' },
     { loc: '/outils/calculateur-rentabilite-studio-tatouage', priority: '0.7' },
     { loc: '/outils/identifier-style-tatouage', priority: '0.7' },

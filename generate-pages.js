@@ -33,6 +33,11 @@ const CITIES = [
   { slug: 'rennes',      label: 'Rennes',       region: 'Bretagne' },
   { slug: 'nice',        label: 'Nice',         region: "Provence-Alpes-Côte d'Azur" },
   { slug: 'grenoble',    label: 'Grenoble',     region: 'Auvergne-Rhône-Alpes' },
+  // Décembre 2026 : villes ajoutées parce qu'un vrai tatoueur s'y est inscrit.
+  // Une page reste vide (noindex, jamais liée) tant qu'aucun tatoueur du style n'y est publié.
+  { slug: 'toulon',        label: 'Toulon',        region: "Provence-Alpes-Côte d'Azur" },
+  { slug: 'saint-etienne', label: 'Saint-Étienne', region: 'Auvergne-Rhône-Alpes' },
+  { slug: 'le-havre',      label: 'Le Havre',      region: 'Normandie' },
 ];
 
 // Descriptions de style (ouverture + caractéristiques)
@@ -133,6 +138,15 @@ const CITY_CONTEXT = {
   },
   'nice': {
     ctx: `Nice, capitale de la Côte d'Azur, bénéficie d'un environnement unique qui influence la scène tattoo locale. La lumière méditerranéenne, le cosmopolitisme azuréen et l'attrait touristique de la ville attirent des artistes aux parcours internationaux. Les studios du Vieux-Nice et des collines niçoises proposent des œuvres souvent influencées par la vivacité des couleurs du Sud.`,
+  },
+  'toulon': {
+    ctx: `Toulon, sur la rade du Var, entre Marseille et la Côte d'Azur, n'a pas besoin d'aller jusqu'à Marseille ou Nice pour se faire tatouer. Inkmap y recense pour l'instant peu d'artistes : chaque fiche est relue à la main, et la liste grandit à mesure que les tatoueurs toulonnais s'inscrivent.`,
+  },
+  'saint-etienne': {
+    ctx: `Saint-Étienne, ville de design reconnue par l'Unesco et ancien bassin industriel, à une heure de Lyon, a sa propre scène tattoo : pas besoin de monter à Lyon pour trouver un artiste. Inkmap y recense pour l'instant peu de tatoueurs : chaque fiche est relue à la main, et la liste grandit à mesure que les tatoueurs stéphanois s'inscrivent.`,
+  },
+  'le-havre': {
+    ctx: `Le Havre, port normand à l'embouchure de la Seine, à une heure de Rouen, a ses propres tatoueurs. Inkmap y recense pour l'instant peu d'artistes : chaque fiche est relue à la main, et la liste grandit à mesure que les tatoueurs havrais s'inscrivent.`,
   },
   'grenoble': {
     ctx: `Grenoble, entourée de ses massifs alpins et réputée pour sa scène scientifique et artistique, développe une communauté tattoo engagée et innovante. Les artistes grenoblois, souvent formés aux Beaux-Arts ou autodidactes passionnés, proposent des univers graphiques travaillés dans une ville où la culture de la création est profondément ancrée.`,
@@ -488,6 +502,22 @@ function buildCityLinks(style, currentCity) {
     .filter(c => c.slug !== currentCity.slug)
     .map(c => `<a href="/tatoueur-${style.slug}-${c.slug}" class="internal-link">${c.label}</a>`)
     .join('');
+}
+
+// Liens vers les guides clients (vague 3, déc. 2026) : le guide du style s'il existe,
+// puis la douleur par zone, la cicatrisation et le calculateur.
+const GUIDE_STYLE = {
+  'fineline': ['/guide/tatouage-fine-line', 'le guide du tatouage fine line'],
+  'realisme': ['/guide/tatouage-realisme', 'le guide du tatouage réaliste'],
+};
+function guidesClients(style) {
+  const liens = [];
+  const g = GUIDE_STYLE[style.slug];
+  if (g) liens.push(`<a href="${g[0]}" style="color:var(--accent);">${g[1]}</a>`);
+  liens.push(`<a href="/guide/douleur-tatouage-zones" style="color:var(--accent);">la carte de la douleur par zone</a>`);
+  liens.push(`<a href="/guide/cicatrisation-tatouage" style="color:var(--accent);">la cicatrisation jour par jour</a>`);
+  liens.push(`<a href="/outils/calculateur-tarif-tatouage" style="color:var(--accent);">le calculateur de prix</a>`);
+  return `Pour préparer ton projet : ${liens.slice(0, -1).join(', ')} et ${liens[liens.length - 1]}.`;
 }
 
 function buildFaqHtml(style) {
@@ -942,6 +972,7 @@ ${localInsight}
   <div class="seo-section-content">
     <p>${tips}</p>
     <p>Sur Inkmap, chaque artiste est référencé avec son style, ses tarifs et son portfolio. Comparez les profils, consultez les réalisations et contactez directement l'artiste qui vous correspond — le tout gratuitement.</p>
+    <p>${guidesClients(style)}</p>
   </div>
 </section>
 

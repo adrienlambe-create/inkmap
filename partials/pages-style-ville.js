@@ -26,19 +26,40 @@ function styleCle(style) {
   return String(style || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
 }
 
+// Styles des pages générées (generate-pages.js). Sert à découper le nom de fichier :
+// « tatoueur-old-school-saint-etienne » → style « old-school », ville « saint-etienne ».
+const STYLES_PAGES = ['fineline', 'blackwork', 'realisme', 'japonais', 'geometrique', 'tribal', 'old-school', 'aquarelle', 'dotwork', 'lettering'];
+
+// « tatoueur-x-y.html » ou « tatoueur-x-y » → { page, style, ville } ; null si ce n'est pas une page style × ville
+function decouperPage(nom) {
+  const base = String(nom).replace(/\.html$/, '');
+  if (!base.startsWith('tatoueur-')) return null;
+  const reste = base.slice('tatoueur-'.length);
+  const style = STYLES_PAGES.find(s => reste.startsWith(s + '-'));
+  if (!style) return null;
+  const ville = reste.slice(style.length + 1);
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(ville)) return null;
+  return { page: base, style, ville };
+}
+
 // Liste des pages style × ville présentes à la racine : [{ page, style, ville }]
 function listerPages(rootDir) {
   return fs.readdirSync(rootDir)
-    .map(f => f.match(/^tatoueur-(.+)-([a-z0-9]+)\.html$/))
-    .filter(Boolean)
-    .map(([, style, ville]) => ({ page: `tatoueur-${style}-${ville}`, style, ville }));
+    .filter(f => f.endsWith('.html'))
+    .map(decouperPage)
+    .filter(Boolean);
+}
+
+// La ville d'un tatoueur correspond-elle au slug d'une page ? (« Le Havre » ↔ « le-havre »,
+// « Saint-Étienne » ↔ « saint-etienne », « Paris 11e » ↔ « paris », « TOULON » ↔ « toulon »)
+function villeCorrespond(ville, citySlug) {
+  return villeCle(ville) === String(citySlug).toLowerCase();
 }
 
 // Correspondance identique à build-inject.js (injection des cartes + noindex)
 function tatoueurDansPage(t, styleSlug, citySlug) {
   const matchStyle = (t.styles || []).some(s => styleCle(s) === styleCle(styleSlug));
-  const matchVille = villeBase(t.ville).toLowerCase() === citySlug.toLowerCase();
-  return matchStyle && matchVille;
+  return matchStyle && villeCorrespond(t.ville, citySlug);
 }
 
 // Set des pages (« tatoueur-fineline-paris ») qui ont au moins un tatoueur
@@ -97,6 +118,6 @@ function retirerLiensVides(html, pages) {
 }
 
 module.exports = {
-  villeBase, villeCle, styleCle, listerPages, tatoueurDansPage,
+  villeBase, villeCle, styleCle, listerPages, tatoueurDansPage, decouperPage, villeCorrespond,
   pagesAvecTatoueurs, appliquerLiensMarques, injecterListePages, retirerLiensVides,
 };
