@@ -1,6 +1,6 @@
 // PATCH du record Airtable avec les champs édités. Auth via token HMAC.
 
-const { cors, rateLimit, getIp, sanitize, validUrl, normalizeUrl, airtableConfig } = require('./_utils');
+const { cors, rateLimit, getIp, sanitize, validUrl, normalizeUrl, airtableConfig, isPublie } = require('./_utils');
 const { verify } = require('./_token');
 
 // Whitelist stricte des champs modifiables
@@ -38,11 +38,10 @@ module.exports = async (req, res) => {
     }
 
     if (key === 'Styles') {
-      if (Array.isArray(v)) {
-        clean.Styles = v.map(s => sanitize(String(s), 50)).filter(Boolean).slice(0, 12);
-      } else if (typeof v === 'string') {
-        clean.Styles = v.split(',').map(s => sanitize(s, 50)).filter(Boolean).slice(0, 12);
-      }
+      // Styles est un champ texte dans Airtable (« Fineline, Floral »), comme à l'inscription :
+      // une liste y est refusée et fait échouer toute la mise à jour.
+      const liste = Array.isArray(v) ? v : (typeof v === 'string' ? v.split(',') : []);
+      clean.Styles = liste.map(s => sanitize(String(s), 50)).filter(Boolean).slice(0, 12).join(', ');
       continue;
     }
 
@@ -113,6 +112,13 @@ module.exports = async (req, res) => {
     }
 
     if (!result) return res.status(500).json({ error: 'Mise à jour impossible' });
+
+    // Les fiches sont des pages statiques : sans redéploiement, la modification
+    // n'apparaît jamais sur le site. Même mécanisme que la modération.
+    const hook = process.env.VERCEL_DEPLOY_HOOK_URL;
+    if (hook && isPublie(result.fields)) {
+      try { await fetch(hook, { method: 'POST' }); } catch (e) { console.error('[update-profile] deploy hook', e.message); }
+    }
     return res.status(200).json({ ok: true });
   } catch (e) {
     console.error('[update-profile] error', e.message);

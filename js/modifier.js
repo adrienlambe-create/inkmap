@@ -207,7 +207,7 @@ function initEditState(fields) {
       });
       const data = await r.json().catch(() => ({}));
       if (r.ok) {
-        flash(msg, 'ok', 'Profil mis à jour ✓ Les changements apparaitront sur Inkmap dans la minute.');
+        flash(msg, 'ok', 'Profil mis à jour ✓ Les changements apparaîtront sur ta fiche d’ici quelques minutes.');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (r.status === 401) {
         hide('stateEdit');
