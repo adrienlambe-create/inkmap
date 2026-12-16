@@ -29,5 +29,8 @@
     else if (/^\/demande/.test(href)) window.inkmapMesure('clic-decrire-projet', { page: page });
     else if (/^\/tatoueur\//.test(href)) window.inkmapMesure('clic-fiche-tatoueur', { page: page });
     else if (/^\/inscription/.test(href)) window.inkmapMesure('clic-inscription-tatoueur', { page: page });
+    // Bouton « Site web → » d'une fiche : seul lien externe (hors Insta) de ce style
+    else if (/^\/tatoueur\//.test(page) && /^https?:\/\//i.test(href) && a.classList.contains('profile-cta-secondary'))
+      window.inkmapMesure('clic-site-web', { page: page });
   }, true);
 })();
