@@ -11,6 +11,38 @@ async function fallbackOrError(res, cleanFields, error, status, message) {
   return res.status(status).json({ error: message });
 }
 
+// Doublon détecté : au lieu de bloquer le tatoueur et de perdre ce qu'il a saisi,
+// on envoie tout à l'admin qui met la fiche existante à jour (cas Black Blood, déc. 2026).
+async function doublonVersAdmin(res, cleanFields, existant, message) {
+  const fiche = existant ? `${existant.fields.Pseudo || existant.fields.Nom || '?'} (${existant.fields.Ville || '?'}, ${existant.fields.Statut || '?'}, ${existant.id})` : '?';
+  const ok = await sendAdminFallback({
+    kind: 'Inscription',
+    fields: cleanFields,
+    error: `Doublon avec la fiche existante : ${fiche}`,
+    sujet: `⚠️ Inscription bloquée (doublon) - ${cleanFields.Pseudo || cleanFields.Nom} (${cleanFields.Studio})`,
+    intro: `Une fiche existe déjà (<strong>${escHtml(fiche)}</strong>). Le tatoueur a vu un message de succès : mets à jour la fiche existante avec les infos ci-dessous (ou crée-la si ce n'est pas la même personne).`,
+  });
+  if (ok) return res.status(200).json({ ok: true, pending: true, doublon: true });
+  return res.status(409).json({ error: message });
+}
+
+// Fiche existante probablement du même studio (souvent ajoutée à la main, sans email) :
+// signalée dans l'email admin pour penser à supprimer l'ancienne + redirection.
+async function chercherFicheStudio({ base, table, token, studio, instagram, email }) {
+  const esc = v => String(v).toLowerCase().replace(/"/g, '\\"');
+  const insta = String(instagram || '').replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '');
+  const conds = [];
+  if (studio) conds.push(`LOWER({Studio})="${esc(studio)}"`, `LOWER({Nom})="${esc(studio)}"`, `LOWER({Pseudo})="${esc(studio)}"`);
+  if (insta) conds.push(`LOWER(SUBSTITUTE({Instagram},"@",""))="${esc(insta)}"`);
+  if (!conds.length) return [];
+  const formule = `AND(OR(${conds.join(',')}), LOWER({Email})!="${esc(email)}")`;
+  try {
+    const r = await fetch(`https://api.airtable.com/v0/${base}/${table}?filterByFormula=${encodeURIComponent(formule)}&maxRecords=5&fields[]=Nom&fields[]=Pseudo&fields[]=Ville&fields[]=Statut`, { headers: { Authorization: `Bearer ${token}` } });
+    if (!r.ok) return [];
+    return (await r.json()).records || [];
+  } catch { return []; }
+}
+
 module.exports = async (req, res) => {
   if (cors(req, res)) return;
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
@@ -98,7 +130,7 @@ module.exports = async (req, res) => {
         r => (r.fields.Studio || '').trim().toLowerCase() === studio.trim().toLowerCase()
       );
       if (existants.length > 0 && !memeStudio) {
-        return res.status(409).json({ error: 'Un profil avec cet email existe déjà.' });
+        return doublonVersAdmin(res, cleanFields, existants[0], 'Un profil avec cet email existe déjà.');
       }
     }
 
@@ -107,12 +139,12 @@ module.exports = async (req, res) => {
     const nomAtt = (pseudo || nom).replace(/"/g, '\\"');
     const nomCheckUrl = `https://api.airtable.com/v0/${base}/${table}?filterByFormula=${encodeURIComponent(
       `OR(LOWER({Nom})=LOWER("${nomAtt}"), LOWER({Pseudo})=LOWER("${nomAtt}"))`
-    )}&maxRecords=1&fields[]=Nom&fields[]=Pseudo&fields[]=Ville`;
+    )}&maxRecords=1&fields[]=Nom&fields[]=Pseudo&fields[]=Ville&fields[]=Statut`;
     const nomCheckRes = await fetch(nomCheckUrl, { headers: { Authorization: `Bearer ${token}` } });
     if (nomCheckRes.ok) {
       const nomCheckData = await nomCheckRes.json();
       if (nomCheckData.records && nomCheckData.records.length > 0) {
-        return res.status(409).json({ error: 'Un profil existe déjà sous ce nom. Contacte-nous pour le réclamer plutôt que d\'en créer un nouveau.' });
+        return doublonVersAdmin(res, cleanFields, nomCheckData.records[0], 'Un profil existe déjà sous ce nom. Contacte-nous pour le réclamer plutôt que d\'en créer un nouveau.');
       }
     }
 
@@ -159,6 +191,14 @@ module.exports = async (req, res) => {
     // Notification email via Resend
     const RESEND_KEY = process.env.RESEND_API_KEY;
 
+    const fichesStudio = await chercherFicheStudio({ base, table, token, studio, instagram: cleanFields.Instagram, email });
+    const doublonHtml = fichesStudio.length ? `
+              <div style="font-family:sans-serif;font-size:14px;background:#fff4e5;border-left:4px solid #e67e22;padding:12px 16px;margin:16px 0">
+                <strong>⚠️ Doublon probable</strong> : ce studio a déjà ${fichesStudio.length > 1 ? 'des fiches' : 'une fiche'} :
+                <ul style="margin:6px 0">${fichesStudio.map(r => `<li>${escHtml(r.fields.Pseudo || r.fields.Nom || '?')} (${escHtml(r.fields.Ville || '?')}, ${escHtml(r.fields.Statut || '?')})</li>`).join('')}</ul>
+                Si c'est la même personne ou le même studio, supprime l'ancienne fiche en publiant celle-ci (et ajoute une redirection de l'ancienne adresse).
+              </div>` : '';
+
     // Boutons Publier / Refuser de l'email admin → /api/moderer (page de confirmation)
     let moderationHtml = '';
     try {
@@ -179,9 +219,10 @@ module.exports = async (req, res) => {
           body: JSON.stringify({
             from: 'Inkmap <notifications@inkmap.fr>',
             to: 'inkmap.contact@gmail.com',
-            subject: `Nouvelle inscription - ${escHtml(cleanFields.Nom)} (${escHtml(cleanFields.Studio)})`,
+            subject: `${fichesStudio.length ? '⚠️ Doublon ? ' : ''}Nouvelle inscription - ${escHtml(cleanFields.Nom)} (${escHtml(cleanFields.Studio)})`,
             html: `
               <h2 style="color:#c0392b;font-family:sans-serif">Nouvelle inscription sur Inkmap</h2>
+              ${doublonHtml}
               <table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">
                 <tr><td style="padding:6px 12px;font-weight:bold">Nom</td><td style="padding:6px 12px">${escHtml(cleanFields.Nom)}</td></tr>
                 <tr><td style="padding:6px 12px;font-weight:bold">Pseudo</td><td style="padding:6px 12px">${escHtml(cleanFields.Pseudo) || '—'}</td></tr>

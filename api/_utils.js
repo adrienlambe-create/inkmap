@@ -77,7 +77,7 @@ function isPublie(fields) {
 // Filet de sécurité quand Airtable refuse une écriture (quota dépassé, panne…) :
 // envoie toutes les données soumises à l'admin pour saisie manuelle.
 // Renvoie true si l'email est parti — l'appelant peut alors répondre OK au visiteur.
-async function sendAdminFallback({ kind, fields, error }) {
+async function sendAdminFallback({ kind, fields, error, sujet, intro }) {
   const RESEND_KEY = process.env.RESEND_API_KEY;
   if (!RESEND_KEY) return false;
   const fmt = v => {
@@ -95,12 +95,12 @@ async function sendAdminFallback({ kind, fields, error }) {
       body: JSON.stringify({
         from: 'Inkmap <notifications@inkmap.fr>',
         to: process.env.ADMIN_EMAIL || 'inkmap.contact@gmail.com',
-        subject: `⚠️ ${kind} non enregistrée dans Airtable — à saisir à la main`,
+        subject: sujet || `⚠️ ${kind} non enregistrée dans Airtable — à saisir à la main`,
         html: `
           <h2 style="color:#c0392b;font-family:sans-serif">${escHtml(kind)} non enregistrée dans Airtable</h2>
-          <p style="font-family:sans-serif;font-size:14px">Airtable a refusé l'écriture. Le visiteur a vu un message de succès : <strong>crée la fiche à la main</strong> avec les infos ci-dessous.</p>
+          <p style="font-family:sans-serif;font-size:14px">${intro || "Airtable a refusé l'écriture. Le visiteur a vu un message de succès : <strong>crée la fiche à la main</strong> avec les infos ci-dessous."}</p>
           <table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">${rows}</table>
-          <p style="font-family:monospace;font-size:12px;color:#888;margin-top:20px">Erreur Airtable : ${escHtml(String(error || '').slice(0, 500))}</p>`,
+          <p style="font-family:monospace;font-size:12px;color:#888;margin-top:20px">Détail : ${escHtml(String(error || '').slice(0, 500))}</p>`,
       }),
     });
     if (!r.ok) console.error('[fallback] resend', r.status, await r.text().catch(() => ''));

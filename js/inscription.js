@@ -843,6 +843,7 @@ document.getElementById('inscriptionForm').addEventListener('submit', async func
           throw new Error(err.error || `Erreur pour l'artiste ${artistPseudo}`);
         }
         const artistSubmitted = await res.json();
+        if (artistSubmitted && artistSubmitted.ok && !artistSubmitted.id) block.recordId = 'transmis'; // doublon envoyé à l'admin
         if (artistSubmitted && artistSubmitted.id) {
           block.recordId = artistSubmitted.id;
           window.__lastRecordIds = window.__lastRecordIds || [];
