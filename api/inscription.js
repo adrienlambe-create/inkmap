@@ -87,11 +87,17 @@ module.exports = async (req, res) => {
 
   try {
     // Anti-doublon : vérifier si cet email existe déjà
-    const checkUrl = `https://api.airtable.com/v0/${base}/${table}?filterByFormula=${encodeURIComponent(`{Email}="${email}"`)}&maxRecords=1&fields[]=Email`;
+    // Exception : une inscription « Studio » crée une fiche par artiste avec l'email
+    // du studio. Les artistes suivants du même studio ne sont donc pas des doublons.
+    const checkUrl = `https://api.airtable.com/v0/${base}/${table}?filterByFormula=${encodeURIComponent(`{Email}="${email}"`)}&maxRecords=20&fields[]=Email&fields[]=Studio`;
     const checkRes = await fetch(checkUrl, { headers: { Authorization: `Bearer ${token}` } });
     if (checkRes.ok) {
       const checkData = await checkRes.json();
-      if (checkData.records && checkData.records.length > 0) {
+      const existants = checkData.records || [];
+      const memeStudio = type === 'Studio' && existants.every(
+        r => (r.fields.Studio || '').trim().toLowerCase() === studio.trim().toLowerCase()
+      );
+      if (existants.length > 0 && !memeStudio) {
         return res.status(409).json({ error: 'Un profil avec cet email existe déjà.' });
       }
     }

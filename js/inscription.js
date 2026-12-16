@@ -794,6 +794,9 @@ document.getElementById('inscriptionForm').addEventListener('submit', async func
 
       for (let i = 0; i < artistBlocks.length; i++) {
         const block = artistBlocks[i];
+        // Artiste déjà enregistré lors d'un envoi précédent : on ne le renvoie pas
+        // (sinon l'anti-doublon le refuse et bloque les artistes suivants).
+        if (block.recordId) continue;
         const artistNom = document.getElementById(`artist-nom-${block.id}`).value.trim();
         const artistPseudo = document.getElementById(`artist-pseudo-${block.id}`).value.trim();
         const artistStyles = [...document.querySelectorAll(`#artist-styles-${block.id} input:checked`)]
@@ -841,6 +844,7 @@ document.getElementById('inscriptionForm').addEventListener('submit', async func
         }
         const artistSubmitted = await res.json();
         if (artistSubmitted && artistSubmitted.id) {
+          block.recordId = artistSubmitted.id;
           window.__lastRecordIds = window.__lastRecordIds || [];
           window.__lastRecordIds.push(artistSubmitted.id);
         }

@@ -8,6 +8,11 @@
   ],
   "redirects": [
     {
+      "source": "/tatoueur/black-blood-tattoo-bordeaux",
+      "destination": "/tatoueur/black-blood-charly-bordeaux",
+      "permanent": true
+    },
+    {
       "source": "/guide/tatoueur-experimente-ou-emergent",
       "destination": "/guide/tatoueur-debutant-ou-experimente",
       "permanent": true
