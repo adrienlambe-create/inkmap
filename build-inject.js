@@ -372,7 +372,7 @@ function updateSitemap(tatoueurs) {
     { loc: '/guide/tatouage-realisme', priority: '0.8' },
     { loc: '/outils/calculateur-devis-tatoueur', priority: '0.7' },
     { loc: '/outils/calculateur-rentabilite-studio-tatouage', priority: '0.7' },
-    { loc: '/outils/identifier-style-tatouage', priority: '0.7' },
+    { loc: '/guide/styles-de-tatouage', priority: '0.8' },
     { loc: '/outils/quiz-style-tatouage', priority: '0.7' },
   ];
 

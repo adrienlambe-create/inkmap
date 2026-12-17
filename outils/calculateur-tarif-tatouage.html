@@ -240,6 +240,15 @@
     .artiste-mini-nom { font-size: 0.8rem; font-weight: 600; padding: 8px 8px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .artiste-mini-ville { font-size: 0.7rem; color: var(--muted2); padding: 2px 8px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     @media (max-width: 420px) { .artiste-mini-nom { font-size: 0.72rem; } }
+    /* ENCART IA (lien vers /guide/styles-de-tatouage) */
+    .ia-encart { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin: 32px 0; padding: 20px 22px; border-radius: 8px; background: #0a0a0a; color: #fff; text-align: left; }
+    .ia-encart-text { flex: 1; min-width: 0; }
+    .ia-encart-kicker { font-family: 'Space Mono', monospace; font-size: 0.64rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); margin: 0 0 6px; }
+    .ia-encart-title { font-size: 1rem; font-weight: 600; line-height: 1.4; margin: 0; color: #fff; }
+    .ia-encart-sub { font-size: 0.85rem; color: rgba(255,255,255,0.65); line-height: 1.5; margin: 6px 0 0; }
+    a.ia-encart-btn { flex-shrink: 0; background: var(--accent); color: #fff !important; font-family: 'Space Mono', monospace; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 12px 16px; border-radius: 6px; text-decoration: none !important; white-space: nowrap; }
+    a.ia-encart-btn:hover { opacity: 0.85; }
+    @media (max-width: 720px) { .ia-encart { flex-direction: column; align-items: flex-start; } a.ia-encart-btn { width: 100%; text-align: center; } }
   </style>
   <!-- Remplis au build par build-inject.js (pages style × ville non vides, fiches publiées) -->
   <script id="inkmap-pages">window.INKMAP_PAGES = [];</script>
@@ -341,6 +350,17 @@
   </div>
 
 </section>
+
+<div style="max-width:600px;margin:0 auto;padding:0 20px;">
+  <div class="ia-encart">
+    <div class="ia-encart-text">
+      <p class="ia-encart-kicker">Analyse IA gratuite</p>
+      <p class="ia-encart-title">Tu ne sais pas quel style choisir dans le calculateur ?</p>
+      <p class="ia-encart-sub">Envoie une photo de tatouage qui te plaît : l'IA reconnaît son style en quelques secondes.</p>
+    </div>
+    <a href="/guide/styles-de-tatouage#analyser" class="ia-encart-btn">Analyser ma photo →</a>
+  </div>
+</div>
 
 <section class="info-section">
   <h2>Prix d'un tatouage selon la <em>taille</em></h2>

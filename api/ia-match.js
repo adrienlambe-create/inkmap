@@ -1,5 +1,9 @@
 const { cors, rateLimit, getIp } = require('./_utils');
 
+// Modèle de vision Groq. Llama 4 Scout a été retiré par Groq (fin 2026) : l'analyse
+// échouait sans bruit. GROQ_VISION_MODEL permet d'en changer sans redéployer le code.
+const VISION_MODEL = process.env.GROQ_VISION_MODEL || 'qwen/qwen3.8-27b';
+
 const ALLOWED_MEDIA_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
 module.exports = async (req, res) => {
@@ -40,7 +44,7 @@ Règles :
 - Si l'image n'est pas un tatouage, analyse quand même le style graphique`;
 
   const groqBody = JSON.stringify({
-    model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+    model: VISION_MODEL,
     max_tokens: 400,
     temperature: 0.2,
     messages: [{
@@ -72,10 +76,11 @@ Règles :
     if (!response.ok) {
       const errBody = await response.text();
       console.error('[ia-match] Groq error', response.status, errBody.slice(0, 200));
-      const msg = response.status === 429
-        ? 'Trop de requêtes vers le service d\'IA, réessaie dans quelques secondes.'
-        : 'Le service d\'analyse est temporairement indisponible.';
-      return res.status(502).json({ error: msg });
+      // Limite de l'offre gratuite Groq (quelques analyses par minute pour tout le site)
+      if (response.status === 429) {
+        return res.status(429).json({ error: 'Beaucoup d\'analyses en ce moment. Réessaie dans 1 minute.' });
+      }
+      return res.status(502).json({ error: 'Le service d\'analyse est temporairement indisponible.' });
     }
 
     const data = await response.json();
@@ -83,7 +88,7 @@ Règles :
     if (!raw) throw new Error('Empty response from Groq');
 
     // Strip markdown code fences if present
-    const cleaned = raw.replace(/^```(?:json)?\s*/m, '').replace(/\s*```\s*$/m, '');
+    const cleaned = raw.replace(/<think>[\s\S]*?<\/think>/g, '').replace(/^```(?:json)?\s*/m, '').replace(/\s*```\s*$/m, '');
     const match = cleaned.match(/\{[\s\S]*\}/);
     if (!match) throw new Error('No JSON in response');
 

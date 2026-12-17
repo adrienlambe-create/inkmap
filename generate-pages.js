@@ -406,6 +406,23 @@ function buildLeadCta(style, city) {
 </section>`;
 }
 
+// Encart vers l'analyse IA de photo (page /guide/styles-de-tatouage). L'ancre porte la
+// ville : le résultat renvoie vers la page style × ville de cette ville si elle est ouverte.
+function buildIaEncart(style, city) {
+  return `
+<!-- ENCART IA -->
+<section class="ia-encart">
+  <div class="ia-encart-inner">
+    <div class="ia-encart-text">
+      <p class="ia-encart-kicker">Analyse IA gratuite</p>
+      <p class="ia-encart-title">Une photo de tatouage te plaît, mais tu ne sais pas si c'est du ${style.label.toLowerCase()} ?</p>
+      <p class="ia-encart-sub">Envoie-la : l'IA reconnaît son style en quelques secondes et te montre qui le tatoue à ${city.label}.</p>
+    </div>
+    <a href="/guide/styles-de-tatouage#analyser-${city.slug}" class="ia-encart-btn">Analyser ma photo →</a>
+  </div>
+</section>`;
+}
+
 function buildSubstylesHtml(style) {
   const list = STYLE_SUBSTYLES[style.slug];
   if (!list) return '';
@@ -783,6 +800,32 @@ function buildPage(style, city) {
       .lead-cta-btn { width: 100%; text-align: center; }
     }
 
+    /* ENCART IA */
+    .ia-encart { max-width: 780px; margin: 48px auto 0; padding: 0 56px; }
+    .ia-encart-inner {
+      display: flex; align-items: center; justify-content: space-between; gap: 24px;
+      padding: 22px 24px; border-radius: 8px; background: #0a0a0a; color: #fff;
+    }
+    .ia-encart-text { flex: 1; min-width: 0; }
+    .ia-encart-kicker {
+      font-family: 'Space Mono', monospace; font-size: 0.64rem; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--accent); margin: 0 0 6px;
+    }
+    .ia-encart-title { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 600; line-height: 1.4; margin: 0; }
+    .ia-encart-sub { font-size: 0.85rem; color: rgba(255,255,255,0.65); line-height: 1.5; margin: 6px 0 0; }
+    .ia-encart-btn {
+      flex-shrink: 0; display: inline-block; background: var(--accent); color: #fff;
+      font-family: 'Space Mono', monospace; font-size: 0.78rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px; padding: 12px 18px;
+      border-radius: 6px; text-decoration: none; white-space: nowrap; transition: opacity .15s;
+    }
+    .ia-encart-btn:hover { opacity: 0.85; }
+    @media (max-width: 720px) {
+      .ia-encart { padding: 0 20px; }
+      .ia-encart-inner { flex-direction: column; align-items: flex-start; padding: 18px 20px; }
+      .ia-encart-btn { width: 100%; text-align: center; }
+    }
+
     /* SUBSTYLES */
     .substyle-list { display: flex; flex-direction: column; gap: 0; margin-top: 24px; }
 
@@ -954,6 +997,8 @@ ${headerPourClients(HEADER_HTML, hrefDemande)}
 ${leadCtaHtml}
 
 ${substylesHtml}
+
+${buildIaEncart(style, city)}
 
 ${localInsight}
 

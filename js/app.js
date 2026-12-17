@@ -883,7 +883,7 @@ document.getElementById('mobile-styles-toggle').addEventListener('click', functi
 
 // ── IA MATCH ──────────────────────────────────────────────────────────────────
 
-// La zone IA n'est plus sur l'accueil (elle vit sur /outils/identifier-style-tatouage) :
+// La zone IA n'est plus sur l'accueil (elle vit sur /guide/styles-de-tatouage) :
 // on n'attache les événements que si elle existe.
 const iaZone = document.getElementById('iaUploadZone');
 if (iaZone) {

@@ -8,6 +8,11 @@
   ],
   "redirects": [
     {
+      "source": "/outils/identifier-style-tatouage",
+      "destination": "/guide/styles-de-tatouage",
+      "permanent": true
+    },
+    {
       "source": "/tatoueur/black-blood-tattoo-bordeaux",
       "destination": "/tatoueur/black-blood-charly-bordeaux",
       "permanent": true
