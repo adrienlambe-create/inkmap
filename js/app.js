@@ -723,9 +723,14 @@ function initialiserAffichage() {
     if (aUneCover) return t.verifie ? 0 : 1;
     return t.verifie ? 2 : 3;
   };
+  // Fiches placées à la fin de leur groupe, à la demande du fondateur (par slug).
+  //   yevhenii : apprenti, en dernier parmi les vérifiés avec photo (17/12/2026)
+  const EN_FIN_DE_GROUPE = new Set(['yevhenii-montigny-le-bretonneux']);
   tatoueurs.sort((a, b) => {
     const pa = prioriteAffichage(a), pb = prioriteAffichage(b);
     if (pa !== pb) return pa - pb;
+    const fa = EN_FIN_DE_GROUPE.has(a.slug), fb = EN_FIN_DE_GROUPE.has(b.slug);
+    if (fa !== fb) return fa ? 1 : -1;
     if (a.createdAt && b.createdAt) return new Date(b.createdAt) - new Date(a.createdAt);
     if (a.createdAt) return -1;
     if (b.createdAt) return 1;
